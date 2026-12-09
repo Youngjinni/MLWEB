@@ -15,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RfAnalysisService {
 
-    // 수정: 필드 전부 클래스 최상단에 선언 (기존엔 userRepository가 메서드 사이에 선언됨)
     private final RfRepository rfRepository;
     private final UserRepository userRepository;
 
@@ -44,8 +43,7 @@ public class RfAnalysisService {
     }
 
     /**
-     * 수정: .orElse(1L) → .orElseThrow()
-     * 유저를 찾지 못할 경우 데이터 오염(userId=1번으로 저장)이 발생하는 버그 수정.
+     * 유저가 없으면 예외. 기본값(1L)으로 넘기면 다른 사람 이름으로 결과가 저장된다.
      */
     public void saveRfResultWithUsername(RfAnalysisRequest dto, String email) {
         Long userId = userRepository.findByEmail(email)

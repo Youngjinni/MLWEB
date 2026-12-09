@@ -26,10 +26,8 @@ public class RfAnalysisController {
     }
 
     /**
-     * 수정: @CrossOrigin 제거, Authentication 파라미터 제거,
-     *       Authorization 헤더에서 userId 직접 추출 후 saveRfResult 호출.
-     *       기존 saveRfResultWithUsername(email 기반)은 Spring Security가 없으면 동작하지 않아
-     *       userId 기반의 saveRfResult로 교체.
+     * CORS는 게이트웨이에서 처리. userId는 Authorization 헤더의 JWT에서 꺼낸다.
+     * 이 서비스엔 Spring Security가 없어서 email 기반 조회 대신 userId 기반 saveRfResult를 쓴다.
      */
     @PostMapping("/rf")
     public ResponseEntity<String> saveRf(

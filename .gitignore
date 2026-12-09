@@ -42,3 +42,5 @@ node_modules/
 .idea/
 target/
 build/
+oracle-data/
+redis-data/

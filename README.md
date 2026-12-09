@@ -37,7 +37,7 @@ ML 분석을 해보려면 보통 Python 환경 세팅하고, 라이브러리 깔
 - Oracle XE 21c
 - Redis (Refresh Token 저장)
 - Docker / Docker Compose
-- AWS EC2
+- GitHub Actions (authservice 이미지를 Docker Hub에 올리고 OCI 서버에 배포하는 워크플로. 지금은 서버를 내려서 수동 실행으로만 남겨 둠)
 
 **결제**
 - Toss Payments 빌링 API
@@ -56,14 +56,14 @@ ML 분석을 해보려면 보통 Python 환경 세팅하고, 라이브러리 깔
                                         └── paymentservice (8086)
 ```
 
-DB랑 Redis는 Docker 내부 네트워크에서만 접근 가능하게 막아놨습니다.
+서비스끼리는 Docker 내부 네트워크(`mlweb-net`)로 통신합니다. DB랑 Redis 포트는 `127.0.0.1`에만 열어서 로컬에서 SQL 툴이나 redis-cli로 붙는 것만 되고 외부에서는 접근 못 하게 했습니다.
 
 ## 주요 기능
 
 - LSTM / Random Forest 분석 (브라우저 모드, 서버 모드 둘 다 지원)
 - 분석 결과 Train/Test Split 해서 검증 세트 기준으로 RMSE, MAE, 방향 정확도까지 같이 보여줌
 - JWT Access/Refresh Token 구조, Refresh Token은 Redis에서 관리하고 Rotation 적용
-- 토스페이먼츠 빌링키 발급 → 매월 1일 자동결제 스케줄러
+- 토스페이먼츠 빌링키 발급 → 매월 1일 오전 9시(KST) 자동결제 스케줄러
 - 커뮤니티 게시판 (분석 결과 공유용으로 생각하고 만들었습니다)
 
 ## 설계하면서 고민했던 부분들
@@ -78,7 +78,7 @@ Oracle에서 FK를 걸면 부모 레코드 변경 시 자식 테이블까지 락
 
 **Refresh Token을 왜 Redis에**
 
-처음엔 DB 테이블(`ML_USER_TOKEN`)에 저장하려고 했는데, TTL 만료 처리를 위해 별도 스케줄러를 돌려야 하는 게 비효율적이라고 느꼼. Redis는 키에 TTL을 걸어두면 자동으로 만료/삭제되니까 이쪽으로 바꿨습니다. (테이블은 코드에 흔적이 남아있는데 지금은 안 쓰입니다)
+처음엔 DB 테이블(`ML_USER_TOKEN`)에 저장하려고 했는데, TTL 만료 처리를 위해 별도 스케줄러를 돌려야 하는 게 비효율적이라고 느꼈습니다. Redis는 키에 TTL을 걸어두면 자동으로 만료/삭제되니까 이쪽으로 바꿨습니다. (테이블은 코드에 흔적이 남아있는데 지금은 안 쓰입니다)
 
 **브라우저 모드 RF는 진짜 RF가 아님**
 
@@ -90,13 +90,13 @@ Oracle에서 FK를 걸면 부모 레코드 변경 시 자식 테이블까지 락
 git clone https://github.com/Youngjinni/MLWEB.git
 cd MLWEB
 
-# .env 파일 생성 (.env.example 참고)
+# .env 파일 생성 후 비밀번호·키 값 채우기
 cp .env.example .env
 
 docker compose up --build -d
 ```
 
-Oracle XE가 초기 기동에 시간이 좀 걸립니다 (2~3분 정도). `docker compose ps`로 전체 컨테이너 Up 상태 확인하면 됩니다.
+Oracle 데이터(`oracle-data/`)와 Redis 데이터(`redis-data/`)는 커밋하지 않고, 컨테이너를 처음 띄울 때 새로 만들어집니다. Oracle XE가 초기 기동에 시간이 좀 걸립니다 (2~3분 정도). `docker compose ps`로 전체 컨테이너 Up 상태 확인하면 됩니다.
 
 ## 회고
 

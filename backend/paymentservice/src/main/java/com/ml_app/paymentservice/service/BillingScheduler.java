@@ -21,7 +21,7 @@ public class BillingScheduler {
      * 매월 1일 오전 9시에 구독 중인 모든 유저 자동결제
      * cron: 초 분 시 일 월 요일
      */
-    @Scheduled(cron = "0 0 9 1 * *")
+    @Scheduled(cron = "0 0 9 1 * *", zone = "Asia/Seoul")
     public void monthlyBilling() {
         log.info("=== 월 정기결제 시작 ===");
 

@@ -23,7 +23,7 @@ public class PostController {
     private final PostRepository postRepository;
     private final PostService postService;
 
-    // 수정: JWT 시크릿을 환경변수에서 받아 JwtUtil 생성 (Bean 대신 직접 생성 - 서비스간 의존성 최소화)
+    // JwtUtil을 Bean으로 공유하지 않고 직접 생성 (서비스 간 의존성을 줄이려고)
     @Value("${jwt.secret}")
     private String jwtSecret;
 
@@ -60,8 +60,7 @@ public class PostController {
         return ResponseEntity.ok(postService.getComments(id));
     }
 
-    // 5. 댓글 등록 (인증 필요)
-    //    수정: 하드코딩된 mockUserId=1L → JWT에서 실제 userId 추출
+    // 5. 댓글 등록 (인증 필요, userId는 JWT에서 꺼냄)
     @PostMapping("/posts/{id}/comments")
     public ResponseEntity<CommentEntity> addComment(
             @PathVariable("id") Long id,
@@ -72,8 +71,7 @@ public class PostController {
         return ResponseEntity.ok(postService.addComment(id, userId, content));
     }
 
-    // 6. 게시글 등록 (인증 필요)
-    //    수정: 하드코딩된 mockUserId=1L → JWT에서 실제 userId 추출
+    // 6. 게시글 등록 (인증 필요, userId는 JWT에서 꺼냄)
     @PostMapping("/posts")
     public ResponseEntity<PostEntity> savePost(
             @RequestHeader("Authorization") String authHeader,

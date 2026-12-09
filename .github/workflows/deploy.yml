@@ -1,8 +1,7 @@
 name: Java CI/CD with Docker
 
 on:
-  push:
-    branches: [ "main" ] # 메인 브랜치에 푸시될 때 작동
+  workflow_dispatch: # 배포 서버(OCI)를 내린 뒤로는 수동 실행만 남겨 둠
 
 jobs:
   build-and-deploy:

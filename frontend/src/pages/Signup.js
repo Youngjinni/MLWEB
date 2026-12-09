@@ -16,7 +16,7 @@ function Signup() {
     try {
       const response = await signup(id, pw, nm, email);
       alert(response.data);
-      navigate('/login');  // 수정: '/Login' → '/login' (대소문자 버그)
+      navigate('/login');
     } catch (error) {
       console.error(error);
       alert('회원가입 실패!');

@@ -13,7 +13,7 @@ public class RfAnalysisRequest {
     @JsonProperty("inputDataNm")
     private String inputDataNm;
 
-    @JsonProperty("nEstimators") // 💡 JSON에서 "nEstimators"라는 이름으로 오면 이 필드에 넣어라!
+    @JsonProperty("nEstimators") // Lombok getter 이름(getNEstimators) 때문에 JSON 키를 명시
     private Integer nEstimators;
 
     @JsonProperty("maxDepth")

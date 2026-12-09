@@ -23,13 +23,13 @@ public class UserRepositoryTest {
     private UserRepository userRepository;
 
     @Test
-    @DisplayName("영진님의 ML_USER 엔티티 필드명에 맞춘 실제 DB 저장 테스트")
+    @DisplayName("ML_USER 엔티티 저장 후 조회")
     void userEntityFinalTest() {
-        // 1. Given: 엔티티 구조에 맞는 데이터 준비
+        // given
         Long testUserId = 10001L;
         String testEmail = "test@mlweb.com";
         String testLoginId = "youngjin77";
-        String testNickname = "영진봇";
+        String testNickname = "tester";
         String testPassword = "encrypted_password_here";
 
         UserEntity user = UserEntity.builder()
@@ -37,24 +37,19 @@ public class UserRepositoryTest {
                 .email(testEmail)    // 이메일
                 .id(testLoginId)     // 로그인 아이디 (String)
                 .nm(testNickname)    // 닉네임 (String)
-                .pw(testPassword)    // 비밀번호 (String) - 여기서 에러 났던 부분!
+                .pw(testPassword)    // 비밀번호 (String)
                 .subscYn(0)          // 미구독 상태
                 .build();
 
-        // 2. When: 실제 DB(Oracle)에 저장
+        // when
         UserEntity savedUser = userRepository.save(user);
 
-        // 3. Then: 저장된 데이터가 DB에 있는지 확인
+        // then
         Optional<UserEntity> foundUser = userRepository.findById(savedUser.getUserId());
 
         assertThat(foundUser).isPresent();
         assertThat(foundUser.get().getId()).isEqualTo(testLoginId);
         assertThat(foundUser.get().getNm()).isEqualTo(testNickname);
 
-        System.out.println("=====================================");
-        System.out.println("🎉 [성공] .env를 통해 Oracle DB에 접속했습니다.");
-        System.out.println("저장된 사용자 ID(PK): " + savedUser.getUserId());
-        System.out.println("로그인 아이디: " + savedUser.getId());
-        System.out.println("=====================================");
     }
 }

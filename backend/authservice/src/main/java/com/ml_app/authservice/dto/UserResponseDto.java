@@ -7,8 +7,7 @@ import lombok.Getter;
 import java.time.LocalDateTime;
 
 /**
- * 수정: /auth/me 응답에 UserEntity 직접 반환 시 pw(해시)가 노출되는 문제 해결.
- * pw 필드를 제외한 안전한 응답 DTO.
+ * /auth/me 응답용 DTO. UserEntity를 그대로 내보내면 pw(해시)까지 노출되므로 필요한 필드만 담는다.
  */
 @Getter
 @Builder

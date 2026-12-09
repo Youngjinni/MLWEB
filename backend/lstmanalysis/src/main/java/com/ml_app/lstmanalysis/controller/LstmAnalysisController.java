@@ -23,8 +23,7 @@ public class LstmAnalysisController {
     }
 
     /**
-     * 수정: @CrossOrigin 제거 (게이트웨이에서 CORS 처리),
-     *       하드코딩된 userId=1L → JWT에서 실제 userId 추출
+     * CORS는 게이트웨이에서 처리. userId는 Authorization 헤더의 JWT에서 꺼낸다.
      */
     @PostMapping("/lstm")
     public ResponseEntity<String> saveLstm(
