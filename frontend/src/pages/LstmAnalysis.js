@@ -118,17 +118,28 @@ const LstmAnalysis = () => {
     setIsAnalyzing(true); setResult(null); setProgress(0);
     setLossData([]); setTrainChart([]); setTestChart([]); setMetrics(null); setPredictions([]);
     try {
-      const xs = [], ys = [];
+      const split = Math.floor((fileData.length - winSize) * (1 - params.testRatio));
+
+      // Min-Max 정규화: 검증 데이터가 새지 않도록 학습 구간의 최소·최대값만 사용
+      const trainRaw = fileData.slice(0, split + winSize);
+      const dMin = Math.min(...trainRaw);
+      const dScale = (Math.max(...trainRaw) - dMin) || 1;
+      const norm = v => (v - dMin) / dScale;
+      const denorm = v => v * dScale + dMin;
+      const scaled = fileData.map(norm);
+
+      const xs = [], ys = [], ysScaled = [];
       for (let i = 0; i < fileData.length - winSize; i++) {
-        xs.push(fileData.slice(i, i + winSize).map(v => [v]));
+        xs.push(scaled.slice(i, i + winSize).map(v => [v]));
         ys.push(fileData[i + winSize]);
+        ysScaled.push(scaled[i + winSize]);
       }
-      const split = Math.floor(xs.length * (1 - params.testRatio));
       const X_train = xs.slice(0, split), X_test = xs.slice(split);
       const y_train = ys.slice(0, split), y_test = ys.slice(split);
+      const y_train_scaled = ysScaled.slice(0, split);
 
       const tensorXtr = window.tf.tensor3d(X_train);
-      const tensorYtr = window.tf.tensor2d(y_train, [y_train.length, 1]);
+      const tensorYtr = window.tf.tensor2d(y_train_scaled, [y_train_scaled.length, 1]);
 
       const model = window.tf.sequential();
       model.add(window.tf.layers.lstm({ units: parseInt(params.neurons), inputShape: [winSize, 1] }));
@@ -145,12 +156,12 @@ const LstmAnalysis = () => {
       });
 
       // 학습 세트 예측
-      const trainPreds = model.predict(tensorXtr).dataSync();
+      const trainPreds = Array.from(model.predict(tensorXtr).dataSync(), denorm);
       setTrainChart(y_train.map((a, i) => ({ index: i, 실제값: parseFloat(a.toFixed(2)), 예측값: parseFloat(trainPreds[i].toFixed(2)) })));
 
       // 검증 세트 예측
       const tensorXte = window.tf.tensor3d(X_test);
-      const testPreds = model.predict(tensorXte).dataSync();
+      const testPreds = Array.from(model.predict(tensorXte).dataSync(), denorm);
 
       const testRows = y_test.map((actual, i) => {
         const predicted = parseFloat(testPreds[i].toFixed(2));
