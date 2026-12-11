@@ -13,7 +13,8 @@ def verify_subscription(authorization: str) -> int:
         raise HTTPException(status_code=401, detail="Authorization 헤더가 없습니다.")
     token = authorization[7:]
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        # authservice(JJWT)는 JWT_SECRET 길이에 따라 HS256/384/512 중 하나로 서명함
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256", "HS384", "HS512"])
         if payload.get("type") != "access":
             raise HTTPException(status_code=401, detail="Access Token만 사용 가능합니다.")
         if payload.get("subscYn", 0) != 1:

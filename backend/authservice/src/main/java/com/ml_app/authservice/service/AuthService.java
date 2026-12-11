@@ -8,9 +8,11 @@ import com.ml_app.commonmodule.entity.UserEntity;
 import com.ml_app.commonmodule.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -44,10 +46,11 @@ public class AuthService {
 
     @Transactional
     public TokenResponse login(String id, String pw) {
+        // 로그인 실패는 401로 응답하고, 아이디·비밀번호 중 무엇이 틀렸는지는 알려 주지 않음
         UserEntity user = userRepository.findUserById(id)
-                .orElseThrow(() -> new RuntimeException("존재하지 않는 아이디입니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 일치하지 않습니다."));
         if (!passwordEncoder.matches(pw, user.getPw()))
-            throw new RuntimeException("비밀번호가 일치하지 않습니다.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 일치하지 않습니다.");
 
         // subscYn을 토큰에 포함 → mlservice가 DB 조회 없이 구독 여부 판단
         String accessToken  = jwtUtil.createAccessToken(user.getUserId(), "ROLE_USER", user.getSubscYn());

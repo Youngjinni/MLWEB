@@ -7,11 +7,13 @@ import com.ml_app.commonmodule.repository.UserRepository;
 import com.ml_app.paymentservice.client.TossPaymentClient;
 import com.ml_app.paymentservice.dto.TossBillingKeyResponse;
 import com.ml_app.paymentservice.dto.TossPaymentResponse;
+import com.ml_app.paymentservice.exception.PaymentGatewayException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,7 +38,13 @@ public class PaymentService {
     @Transactional
     public void issueBillingKeyAndCharge(Long userId, String authKey, String customerKey) {
         // 1. 빌링키 발급
-        TossBillingKeyResponse billingRes = tossClient.issueBillingKey(authKey, customerKey);
+        TossBillingKeyResponse billingRes;
+        try {
+            billingRes = tossClient.issueBillingKey(authKey, customerKey);
+        } catch (RestClientException e) {
+            log.error("빌링키 발급 실패 - userId: {}, error: {}", userId, e.getMessage());
+            throw new PaymentGatewayException("카드 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", e);
+        }
         String billingKey = billingRes.getBillingKey();
 
         // 2. 빌링키 저장 (STATUS = 'BILLING_KEY')
@@ -112,17 +120,19 @@ public class PaymentService {
             });
 
             log.error("결제 실패 - userId: {}, error: {}", userId, e.getMessage());
-            throw new RuntimeException("결제 처리 중 오류가 발생했습니다: " + e.getMessage());
+            throw new PaymentGatewayException("결제 처리 중 오류가 발생했습니다.", e);
         }
     }
 
     /** 구독 취소: 빌링키 레코드 삭제 + 구독 상태 비활성화 */
     @Transactional
     public void cancelSubscription(Long userId) {
-        userRepository.findById(userId).ifPresent(user -> {
-            user.updateSubscription(false);
-            userRepository.save(user);
-        });
+        UserEntity user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalStateException("사용자를 찾을 수 없습니다."));
+        if (!Integer.valueOf(1).equals(user.getSubscYn()))
+            throw new IllegalStateException("구독 중이 아닙니다.");
+        user.updateSubscription(false);
+        userRepository.save(user);
         // 빌링키 레코드 상태를 CANCELLED로 변경
         paymentRepository.findActiveBillingKey(userId).ifPresent(key -> {
             key.updateStatus("CANCELLED");

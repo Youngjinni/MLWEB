@@ -17,6 +17,20 @@ public class GlobalExceptionHandler {
             .body(Map.of("message", e.getMessage()));
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalState(IllegalStateException e) {
+        return ResponseEntity
+            .status(HttpStatus.CONFLICT)
+            .body(Map.of("message", e.getMessage()));
+    }
+
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<Map<String, String>> handlePaymentGateway(PaymentGatewayException e) {
+        return ResponseEntity
+            .status(HttpStatus.BAD_GATEWAY)
+            .body(Map.of("message", e.getMessage()));
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException e) {
         return ResponseEntity
