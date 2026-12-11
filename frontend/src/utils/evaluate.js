@@ -9,11 +9,11 @@ export const minMax = (values) => {
   return { min, max };
 };
 
-// 숫자 파라미터가 비었거나 입력 범위를 벗어나면 그 항목의 이름을 돌려줍니다.
+// 숫자 파라미터가 비었거나 입력 범위를 벗어나면 그 항목의 라벨을 돌려줌
 export const findInvalidParam = (controls, params) =>
   controls.find((c) => c.type === 'number' && !(params[c.key] >= c.min && params[c.key] <= c.max))?.label;
 
-// 학습 구간 값으로만 min/max를 잡습니다(검증 구간 정보가 학습에 섞이지 않게).
+// 슬라이딩 윈도우 생성. min/max는 학습 구간 값으로만 잡음(검증 구간 정보가 학습에 섞이지 않게), yTest는 원래 단위로 둠
 export const prepareWindows = (series, windowSize, testRatio) => {
   const windowCount = series.length - windowSize;
   const split = Math.floor(windowCount * (1 - testRatio));
@@ -53,7 +53,7 @@ export const buildPredictionRows = (actuals, preds, startIndex) =>
     };
   });
 
-// 지표는 반올림 전 원래 단위 값으로 계산합니다. raw는 결과 저장용(반올림 안 함).
+// 지표는 반올림 전 원래 단위 값으로 계산. raw는 결과 저장용(반올림 안 함)
 export const computeMetrics = (actuals, preds, dataRange, trainSize) => {
   const n = actuals.length;
   const diffs = actuals.map((a, i) => preds[i] - a);

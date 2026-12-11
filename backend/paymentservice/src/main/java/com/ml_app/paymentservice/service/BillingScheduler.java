@@ -33,7 +33,7 @@ public class BillingScheduler {
             try {
                 paymentService.processMonthlyBilling(user);
                 success++;
-            } catch (Exception e) {
+            } catch (Exception e) { // 한 명 실패해도 나머지 유저 결제는 계속 진행
                 log.error("자동결제 실패 - userId: {}, error: {}", user.getUserId(), e.getMessage());
                 fail++;
             }

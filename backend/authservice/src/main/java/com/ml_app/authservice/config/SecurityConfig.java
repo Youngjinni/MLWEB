@@ -24,7 +24,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .anyRequest().permitAll() // 게이트웨이가 앞단에서 인증 처리
+                .anyRequest().permitAll() // 게이트웨이는 인증하지 않음. /me·/logout은 컨트롤러에서 JWT 직접 파싱
             );
         return http.build();
     }

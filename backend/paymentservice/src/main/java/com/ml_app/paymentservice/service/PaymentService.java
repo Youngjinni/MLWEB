@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+/** 토스 빌링키 발급과 구독 결제·취소 처리 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -76,7 +77,6 @@ public class PaymentService {
                 billingKey, customerKey, orderId, subscriptionAmount
             );
 
-            // 결제 성공 기록
             LocalDateTime now      = LocalDateTime.now();
             LocalDateTime expireDt = now.plusMonths(1);
 
@@ -93,7 +93,6 @@ public class PaymentService {
                 .build();
             paymentRepository.save(record);
 
-            // 구독 상태 활성화
             UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
             user.updateSubscription(true);
@@ -124,7 +123,7 @@ public class PaymentService {
         }
     }
 
-    /** 구독 취소: 빌링키 레코드 삭제 + 구독 상태 비활성화 */
+    /** 구독 취소: 구독 상태 비활성화 + 빌링키 레코드를 CANCELLED로 변경 */
     @Transactional
     public void cancelSubscription(Long userId) {
         UserEntity user = userRepository.findById(userId)
@@ -133,7 +132,6 @@ public class PaymentService {
             throw new IllegalStateException("구독 중이 아닙니다.");
         user.updateSubscription(false);
         userRepository.save(user);
-        // 빌링키 레코드 상태를 CANCELLED로 변경
         paymentRepository.findActiveBillingKey(userId).ifPresent(key -> {
             key.updateStatus("CANCELLED");
             paymentRepository.save(key);
@@ -151,7 +149,7 @@ public class PaymentService {
     @Transactional
     public void processMonthlyBilling(UserEntity user) {
         Long userId = user.getUserId();
-        String customerKey = "ml-" + userId;
+        String customerKey = "ml-" + userId; // 프론트(Payment.js)와 같은 규칙
 
         paymentRepository.findActiveBillingKey(userId).ifPresent(billingKeyRecord -> {
             chargeUser(userId, billingKeyRecord.getPaymentKey(), customerKey);

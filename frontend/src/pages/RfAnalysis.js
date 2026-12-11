@@ -9,6 +9,7 @@ import {
   RunButton, StatusPanel, UploadPanel,
 } from '../components/AnalysisParts';
 
+// 파라미터 입력 정의. min/max는 실행 전 범위 검사(findInvalidParam)에도 쓰임
 const CONTROLS = [
   { key: 'windowSize',      label: '윈도우 크기',       type: 'number', min: 5,     max: 100, step: 5 },
   { key: 'nEstimators',     label: 'N Estimators',      type: 'number', min: 20,    max: 300, step: 10 },
@@ -20,6 +21,7 @@ const CONTROLS = [
   { key: 'testRatio',       label: '검증 세트 비율',    type: 'number', min: 0.1,   max: 0.4, step: 0.05 },
 ];
 
+// Random Forest 분석 화면 (브라우저: Dense 신경망 근사, 서버: mlservice /api/ml/rf)
 const RfAnalysis = () => {
   const { values: fileData, fileName, handleFile } = useSeriesFile();
   const run = useAnalysisRun();
@@ -71,7 +73,8 @@ const RfAnalysis = () => {
     const winSize = parseInt(params.windowSize);
     if (fileData.length < winSize + 10) return alert('데이터가 부족합니다.');
     run.start();
-    const tf = window.tf;
+    const tf = window.tf; // tfjs는 public/index.html에서 CDN 스크립트로 불러옴
+    // tfjs 텐서는 GC가 치우지 않고, compile에 넘긴 optimizer는 model.dispose()로 안 지워져 모아 두었다가 finally에서 해제
     const disposables = [];
     const track = (resource) => { disposables.push(resource); return resource; };
     try {
@@ -96,7 +99,7 @@ const RfAnalysis = () => {
       });
 
       const preds = Array.from(track(model.predict(xTe)).dataSync(), unscale);
-      const { min, max } = minMax(fileData);
+      const { min, max } = minMax(fileData); // 추정 정확도 분모는 서버(mlservice)와 같이 전체 구간 범위
       const { metrics, raw } = computeMetrics(yTest, preds, max - min, split);
       run.finish({ rows: buildPredictionRows(yTest, preds, split), metrics, message: '브라우저 RF 분석 완료' });
       await saveResult(metrics.accuracy, raw.mse);

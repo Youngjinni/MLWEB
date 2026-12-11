@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  * Key 구조: "refresh:{userId}" → refreshToken 문자열
  *
  * Refresh Token Rotation:
- *   - 재발급 시 기존 토큰 삭제 후 새 토큰 저장
+ *   - 재발급 시 같은 키에 새 토큰을 덮어써 이전 토큰은 무효가 됨
  *   - Redis TTL이 만료되면 자동 삭제 (별도 스케줄러 불필요)
  */
 @Service

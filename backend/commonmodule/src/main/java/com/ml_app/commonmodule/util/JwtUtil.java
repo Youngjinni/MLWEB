@@ -9,8 +9,8 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 
 /**
- * community / lstm / rf 서비스에서 Access Token 검증에 사용하는 공통 유틸.
- * Spring Bean이 아니므로 new JwtUtil(secret)으로 직접 생성.
+ * community / lstm / rf 서비스의 Access Token 검증용 공통 유틸.
+ * Spring Bean이 아니므로 new JwtUtil(secret)으로 직접 생성함.
  */
 public class JwtUtil {
 
@@ -21,9 +21,8 @@ public class JwtUtil {
     }
 
     /**
-     * Authorization 헤더("Bearer <token>")에서 userId를 추출.
-     * - Access Token인지 확인 (Refresh Token으로 API 직접 호출 차단)
-     * - 만료 여부 확인
+     * Authorization 헤더({@code Bearer <token>})에서 userId 추출.
+     * 실패 시 IllegalArgumentException을 던지고, 각 서비스의 GlobalExceptionHandler가 401로 바꿈.
      */
     public Long getUserIdFromHeader(String authorizationHeader) {
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {

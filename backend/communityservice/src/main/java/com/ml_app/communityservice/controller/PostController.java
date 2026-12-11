@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/** 게시판 API (글·댓글·좋아요). 글·댓글 조회는 인증 없이, 쓰기와 내 좋아요 조회는 Authorization 헤더의 JWT로 사용자 확인 */
 @RestController
 @RequestMapping("/api/community")
 @RequiredArgsConstructor
@@ -54,7 +55,7 @@ public class PostController {
         return ResponseEntity.ok(postService.togglePostLike(id, userId));
     }
 
-    // 3-1. 내가 이 글에 좋아요를 눌렀는지 조회 (인증 필요)
+    // 3-1. 내 좋아요 여부 조회 (인증 필요)
     @GetMapping("/posts/{id}/like")
     public ResponseEntity<Map<String, Boolean>> getLikeStatus(
             @PathVariable("id") Long id,

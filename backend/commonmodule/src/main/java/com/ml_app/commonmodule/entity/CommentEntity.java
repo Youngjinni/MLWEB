@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** 게시글 댓글 (ML_COMM_CMET) */
 @Entity
 @Table(name = "ML_COMM_CMET")
 @Getter
@@ -39,16 +40,12 @@ public class CommentEntity {
 
     // --- 비즈니스 로직 ---
 
-    /**
-     * 댓글 내용 수정
-     */
+    /** 댓글 내용 수정 */
     public void updateContent(String newContent) {
         this.cont = newContent;
     }
 
-    /**
-     * 댓글 좋아요 수 업데이트
-     */
+    /** 댓글 좋아요 수 증감 (0 아래로 내려가지 않음) */
     public void updateLikeCount(boolean isPlus) {
         this.likeCnt = isPlus ? this.likeCnt + 1 : Math.max(0, this.likeCnt - 1);
     }

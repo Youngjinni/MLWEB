@@ -5,8 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-@SpringBootApplication(scanBasePackages = "com.ml_app") // 전체 패키지 스캔
-@EnableJpaRepositories(basePackages = "com.ml_app")     // Repository 스캔 범위 확대
+// commonmodule(엔티티·저장소)까지 읽으려고 com.ml_app 전체를 스캔함
+@SpringBootApplication(scanBasePackages = "com.ml_app")
+@EnableJpaRepositories(basePackages = "com.ml_app")
 @EntityScan(basePackages = "com.ml_app")
 public class CommunityServiceApplication {
 

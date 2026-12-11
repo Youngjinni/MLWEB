@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.io.Serializable;
 
+/** 댓글 좋아요 기록 (사용자·댓글 복합키, LIKE_YN 1=좋아요 0=취소) */
 @Entity
 @Table(name = "ML_COMM_CMET_LIKE")
 @Getter
@@ -25,7 +26,7 @@ public class CommentLikeEntity {
     @Column(name = "LIKE_YN")
     private Integer likeYn = 1;
 
-    // --- 복합키를 위한 식별자 클래스 ---
+    // 복합키 식별자 클래스
     @NoArgsConstructor
     @AllArgsConstructor
     @EqualsAndHashCode

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Eye, Heart, MessageCircle, Send } from 'lucide-react';
 import { API, tokenStorage } from '../api/auth';
 
+// 게시글 상세 (본문·좋아요 토글·댓글)
 const PostDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();

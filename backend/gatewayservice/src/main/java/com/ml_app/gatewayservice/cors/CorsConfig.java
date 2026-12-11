@@ -14,8 +14,8 @@ public class CorsConfig {
 
         config.setAllowCredentials(true);
         config.addAllowedOriginPattern("http://localhost*"); // 모든 로컬호스트 허용
-        config.addAllowedHeader("*"); // 모든 헤더 허용
-        config.addAllowedMethod("*"); // 모든 메서드(POST, OPTIONS 등) 허용
+        config.addAllowedHeader("*");
+        config.addAllowedMethod("*");
         config.addExposedHeader("Authorization");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

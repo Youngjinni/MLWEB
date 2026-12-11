@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+/** 회원가입·로그인·토큰 재발급·로그아웃 처리 */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -73,6 +74,7 @@ public class AuthService {
             throw new RuntimeException("잘못된 토큰 타입입니다.");
 
         Long userId = jwtUtil.getUserIdFromToken(refreshToken);
+        // Redis 저장값과 다르면(이미 교체됐거나 로그아웃된 토큰) 저장된 토큰까지 삭제해 재로그인을 요구함
         if (!redisTokenService.isValid(userId, refreshToken)) {
             redisTokenService.deleteRefreshToken(userId);
             throw new RuntimeException("유효하지 않은 Refresh Token입니다. 재로그인이 필요합니다.");

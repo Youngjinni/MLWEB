@@ -6,6 +6,7 @@ import { isSubscribedUser } from '../utils/token';
 
 // LSTM·RF 분석 화면이 같이 쓰는 화면 조각들
 
+// 업로드 패널의 형식 예시용 고정 샘플 (실제 업로드 데이터와 무관)
 const SAMPLE_ROWS = [
   { close: '76,600', open: '76,700', high: '77,100', volume: '11.20M' },
   { close: '76,500', open: '77,000', high: '77,500', volume: '11.02M' },
@@ -14,6 +15,7 @@ const SAMPLE_ROWS = [
 const PAGE_SIZE = 20;
 const AXIS_TICK = { fill: '#8b95a1', fontSize: 12 };
 
+// 브라우저/서버 실행 모드 전환. 서버 모드는 구독자만 (아니면 결제 화면으로 이동)
 export const ModeToggle = ({ useServer, onChange }) => {
   const navigate = useNavigate();
   const subscribed = isSubscribedUser();
@@ -31,6 +33,7 @@ export const ModeToggle = ({ useServer, onChange }) => {
   );
 };
 
+// 실행 버튼 (실행 중이면 회전 아이콘). 하단 큰 버튼(run-button)은 아이콘도 크게
 export const RunButton = ({ className = 'primary-button compact', running, disabled, onClick, children }) => {
   const size = className.startsWith('run-button') ? 18 : 16;
   return (
@@ -41,6 +44,7 @@ export const RunButton = ({ className = 'primary-button compact', running, disab
   );
 };
 
+// CSV/XLSX 파일 선택 패널 (실제 input은 숨기고 버튼으로 엶)
 export const UploadPanel = ({ fileName, onFile }) => {
   const inputRef = useRef(null);
   return (
@@ -64,6 +68,7 @@ export const UploadPanel = ({ fileName, onFile }) => {
   );
 };
 
+// controls 정의대로 숫자 입력·선택 상자를 그리는 파라미터 패널
 export const ParamPanel = ({ controls, params, onChange }) => (
   <section className="tool-panel">
     <div className="panel-title"><Settings size={20} /><h2>파라미터</h2></div>
@@ -85,6 +90,7 @@ export const ParamPanel = ({ controls, params, onChange }) => (
   </section>
 );
 
+// 진행률과 요약 항목(rows: [라벨, 값] 배열)을 보여 주는 상태 패널
 export const StatusPanel = ({ isAnalyzing, result, progress, rows }) => (
   <section className="tool-panel">
     <div className="panel-title"><Zap size={20} /><h2>실행 상태</h2></div>
@@ -99,6 +105,7 @@ export const StatusPanel = ({ isAnalyzing, result, progress, rows }) => (
   </section>
 );
 
+// 방향 정확도 색상: 55% 이상 양호(데이터 가이드의 "의미 있는 수준"), 45% 미만 미흡
 const dirTone = (dirAcc) => (dirAcc >= 55 ? 'is-good' : dirAcc >= 45 ? 'is-mid' : 'is-bad');
 
 const MetricCard = ({ label, value, sub, tone = '' }) => (
@@ -109,6 +116,7 @@ const MetricCard = ({ label, value, sub, tone = '' }) => (
   </div>
 );
 
+// 검증 세트 지표 카드 묶음
 export const MetricGrid = ({ metrics }) => (
   <div className="metric-grid">
     <MetricCard label="방향 정확도" value={`${metrics.dirAcc}%`} sub="상승/하락 방향 일치율" tone={dirTone(metrics.dirAcc)} />
@@ -119,6 +127,7 @@ export const MetricGrid = ({ metrics }) => (
   </div>
 );
 
+// 학습 Loss 곡선과 검증 세트 실제값/예측값 차트
 export const AnalysisCharts = ({ lossData, testChart, color, lossSubtitle, lossBadge }) => (
   <div className="chart-grid">
     <section className="tool-panel">
@@ -161,6 +170,7 @@ export const AnalysisCharts = ({ lossData, testChart, color, lossSubtitle, lossB
   </div>
 );
 
+// 검증 세트 행별 예측값 표 (PAGE_SIZE개씩 페이지 이동)
 export const PredictionTable = ({ predictions, icon }) => {
   const [page, setPage] = useState(0);
   useEffect(() => setPage(0), [predictions]); // 새로 분석하면 첫 페이지로
@@ -197,6 +207,7 @@ export const PredictionTable = ({ predictions, icon }) => {
                 <td className={row.diff > 0 ? 'is-up' : 'is-down'}>{row.diff > 0 ? '+' : ''}{row.diff.toLocaleString()}</td>
                 <td className="col-pct">{row.diff_pct}%</td>
                 <td>
+                  {/* 첫 행은 비교할 직전 값이 없어 방향을 표시하지 않음 */}
                   {row.index === predictions[0]?.index
                     ? <span className="dir-none">—</span>
                     : <span className={row.direction_ok ? 'dir-ok' : 'dir-miss'}>{row.direction_ok ? '✓ 일치' : '✗ 불일치'}</span>}
@@ -210,6 +221,7 @@ export const PredictionTable = ({ predictions, icon }) => {
   );
 };
 
+// 모델별 적합한 데이터·결과 해석 안내 박스
 export const DataGuide = ({ title, iconColor, suitable, tips }) => (
   <div className="data-guide">
     <p className="data-guide-title"><BookOpen size={18} color={iconColor} /> {title}</p>

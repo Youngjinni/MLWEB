@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** 커뮤니티 게시글 (ML_COMM_POST) */
 @Entity
 @Table(name = "ML_COMM_POST")
 @Getter
@@ -35,7 +36,7 @@ public class PostEntity {
     @Column(name = "CRTR_DT", updatable = false)
     private LocalDateTime crtrDt = LocalDateTime.now();
 
-    @Lob // SQL의 CLOB 반영 (긴 URL이나 인코딩된 이미지 데이터 대응)
+    @Lob // 긴 URL이나 인코딩된 이미지 데이터를 담으려고 CLOB으로 매핑
     @Column(name = "IMG_URL")
     private String imgUrl;
 
@@ -49,31 +50,23 @@ public class PostEntity {
 
     // --- 비즈니스 로직 ---
 
-    /**
-     * 조회수 증가
-     */
+    /** 조회수 증가 */
     public void incrementViewCount() {
         this.viewCnt++;
     }
 
-    /**
-     * 좋아요 수 업데이트 (증가/감소)
-     */
+    /** 좋아요 수 증감 (0 아래로 내려가지 않음) */
     public void updateLikeCount(boolean isPlus) {
         long current = this.likeCnt == null ? 0L : this.likeCnt; // DB 값이 NULL이어도 0으로 처리
         this.likeCnt = isPlus ? current + 1 : Math.max(0, current - 1);
     }
 
-    /**
-     * 좋아요 수를 실제 기록 수로 맞춤
-     */
+    /** 좋아요 수를 ML_COMM_POST_LIKE 기록 수로 맞춤 */
     public void syncLikeCount(long count) {
         this.likeCnt = count;
     }
 
-    /**
-     * 게시글 수정
-     */
+    /** 게시글 수정 */
     public void updatePost(String title, String content, String imgUrl) {
         this.postNm = title;
         this.cont = content;

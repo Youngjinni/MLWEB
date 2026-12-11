@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** 모든 요청 허용. 인증은 컨트롤러에서 JwtUtil로 직접 확인하고, CORS는 게이트웨이가 처리함 */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

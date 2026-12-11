@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../api/auth';
 
+// 로그인 화면. 성공하면 onLogin으로 App의 로그인 상태를 갱신
 const LoginPage = ({ onLogin }) => {
   const [id, setId]         = useState('');
   const [pw, setPw]         = useState('');

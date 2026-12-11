@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { API } from '../api/auth';
 
 /**
- * Toss SDK가 빌링키 발급 완료 후 리다이렉트하는 페이지.
+ * Toss SDK가 카드 인증 후 리다이렉트하는 페이지. 실제 빌링키 발급은 여기서 서버에 요청
  * successUrl: /payment/success?authKey=...&customerKey=...
  * failUrl:    /payment/fail?...
  */

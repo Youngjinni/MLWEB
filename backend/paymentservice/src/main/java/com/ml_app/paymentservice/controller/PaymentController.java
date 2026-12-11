@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/** 구독 결제 API (빌링키 발급·구독 취소·결제 이력) */
 @RestController
 @RequestMapping("/api/payment")
 @RequiredArgsConstructor
@@ -21,11 +22,12 @@ public class PaymentController {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
+    // commonmodule JwtUtil은 Bean이 아니라 직접 생성
     private JwtUtil jwtUtil() { return new JwtUtil(jwtSecret); }
 
     /**
      * 빌링키 발급 + 첫 달 결제
-     * 프론트 Toss SDK → authKey, customerKey 서버 전달
+     * 프론트가 Toss SDK 카드 등록 후 받은 authKey, customerKey를 전달받음
      */
     @PostMapping("/billing/issue")
     public ResponseEntity<String> issueBilling(

@@ -22,13 +22,12 @@ public class PostService {
     private final CommentRepository commentRepository;
     private final PostLikeRepository postLikeRepository;
 
+    /** 게시글 저장 */
     @Transactional
     public PostEntity createPost(PostDto postDto, Long currentUserId) {
-        // 엔티티의 @Builder를 활용합니다.
-        // @Builder.Default 덕분에 viewCnt, likeCnt 등은 선언하지 않아도 0L로 들어갑니다.
         PostEntity post = PostEntity.builder()
-                .postId(System.currentTimeMillis()) // @GeneratedValue가 없으므로 임시 ID 생성 (추후 시퀀스 권장)
-                .userId(currentUserId)              // 필수값인 작성자 ID 설정
+                .postId(System.currentTimeMillis()) // 임시 PK. 같은 밀리초에 요청이 겹치면 중복 가능해 SEQUENCE 등으로 교체 필요
+                .userId(currentUserId)
                 .postNm(postDto.getPostNm())
                 .cont(postDto.getCont())
                 .imgUrl(postDto.getImgUrl())
@@ -36,11 +35,10 @@ public class PostService {
 
         return postRepository.save(post);
     }
-    // 좋아요 토글: 한 계정당 한 번만 +1, 다시 누르면 취소(-1)
-    // 누가 눌렀는지는 ML_COMM_POST_LIKE(USER_ID, POST_ID 복합키)에 기록
+    /** 좋아요 토글. 계정당 1회만 반영되고 다시 누르면 취소됨. 누른 기록은 ML_COMM_POST_LIKE에 남김 */
     @Transactional
     public Map<String, Object> togglePostLike(Long postId, Long userId) {
-        // 게시글 행을 잠가 같은 글에 동시에 들어온 요청이 순서대로 처리되게 함
+        // 게시글 행을 잠가 같은 글의 동시 요청을 한 번에 하나씩 처리함
         PostEntity post = postRepository.findByIdForUpdate(postId)
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
 
@@ -53,27 +51,25 @@ public class PostService {
             liked = !Integer.valueOf(1).equals(like.getLikeYn());
             like.toggleLike(liked);
         }
-        // +1/-1 대신 기록 수로 다시 세어, 예전 버그로 부풀려진 개수도 실제 값으로 맞춤
+        // +1/-1 대신 기록 수로 다시 셈 (예전 버그로 부풀려진 값도 바로잡힘). flush는 방금 바꾼 기록까지 세기 위함
         postLikeRepository.flush();
         post.syncLikeCount(postLikeRepository.countByPostIdAndLikeYn(postId, 1));
 
         return Map.of("likeCnt", post.getLikeCnt(), "liked", liked);
     }
 
-    // 현재 사용자가 이 글에 좋아요를 누른 상태인지
+    /** 현재 사용자의 좋아요 여부 */
     public boolean isPostLiked(Long postId, Long userId) {
         return postLikeRepository.findByUserIdAndPostId(userId, postId)
                 .map(like -> Integer.valueOf(1).equals(like.getLikeYn()))
                 .orElse(false);
     }
 
-    /**
-     * 댓글 저장
-     */
+    /** 댓글 저장 */
     @Transactional
     public CommentEntity addComment(Long postId, Long userId, String content) {
         CommentEntity comment = CommentEntity.builder()
-                .cmetId(System.currentTimeMillis()) // 임시 ID
+                .cmetId(System.currentTimeMillis()) // 임시 PK (createPost와 같은 방식)
                 .postId(postId)
                 .userId(userId)
                 .cont(content)
@@ -83,9 +79,7 @@ public class PostService {
         return commentRepository.save(comment);
     }
 
-    /**
-     * 특정 게시글의 모든 댓글 조회
-     */
+    /** 게시글의 댓글을 작성순으로 조회 */
     public List<CommentEntity> getComments(Long postId) {
         return commentRepository.findByPostIdOrderByCrtrDtAsc(postId);
     }

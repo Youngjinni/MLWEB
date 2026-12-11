@@ -3,12 +3,14 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Activity, BarChart3, CreditCard, LogOut, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { logout, tokenStorage } from '../api/auth';
 
+// 상단 내비게이션 (데스크톱 메뉴 + 모바일 펼침 메뉴)
 const Header = ({ onAuthChange }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
+  // 페이지를 옮길 때마다 토큰 유무로 로그인 표시를 다시 읽고 모바일 메뉴를 닫음
   useEffect(() => {
     setIsLoggedIn(!!tokenStorage.getAccess());
     setIsMenuOpen(false);

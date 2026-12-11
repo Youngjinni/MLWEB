@@ -20,6 +20,5 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByEmail(String email);
 
-    /** BillingScheduler: 구독 중인 전체 유저 조회 */
     List<UserEntity> findBySubscYn(Integer subscYn);
 }

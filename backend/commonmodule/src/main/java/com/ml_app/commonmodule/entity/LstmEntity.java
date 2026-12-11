@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** LSTM 분석 결과 (ML_MODEL_LSTM) */
 @Entity
 @Table(name = "ML_MODEL_LSTM")
 @Getter
@@ -21,7 +22,7 @@ public class LstmEntity {
     private Long analId; // 분석 고유 ID
 
     @Column(name = "USER_ID", nullable = false)
-    private Long userId; // 분석을 수행한 유저 ID (외래키 역할)
+    private Long userId; // 분석한 사용자 ID (엔티티 연관관계 없이 ID 값만 저장)
 
     @Column(name = "INPUT_DATA_NM")
     private String inputDataNm;
@@ -58,7 +59,7 @@ public class LstmEntity {
     @Column(name = "LOSS_VAL")
     private Double lossVal = 0.0;
 
-    @Lob // 중요: 긴 JSON 데이터를 위해 CLOB 매핑
+    @Lob // 긴 JSON을 담으려고 CLOB으로 매핑
     @Column(name = "RESULT_JSON")
     private String resultJson;
 

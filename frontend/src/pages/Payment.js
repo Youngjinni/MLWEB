@@ -12,6 +12,7 @@ const FEATURES = [
   '커뮤니티 게시글 무제한',
 ];
 
+// 구독 관리 화면 (토스 카드 등록으로 정기결제 시작, 구독 취소, 결제 이력)
 const Payment = () => {
   const [loading, setLoading] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
@@ -49,7 +50,7 @@ const Payment = () => {
       const customerKey = `ml-${userInfo.userId}`;
       const toss = window.TossPayments(TOSS_CLIENT_KEY);
 
-      // 빌링키 발급 요청 (카드 등록 UI)
+      // 카드 등록 창을 띄움. 성공·실패 시 successUrl/failUrl로 이동하므로 loading은 오류 때만 되돌림
       await toss.requestBillingAuth('카드', {
         customerKey,
         successUrl: `${window.location.origin}/payment/success`,

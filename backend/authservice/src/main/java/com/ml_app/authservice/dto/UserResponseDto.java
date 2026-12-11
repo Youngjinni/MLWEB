@@ -7,7 +7,7 @@ import lombok.Getter;
 import java.time.LocalDateTime;
 
 /**
- * /auth/me 응답용 DTO. UserEntity를 그대로 내보내면 pw(해시)까지 노출되므로 필요한 필드만 담는다.
+ * /auth/me 응답용 DTO. UserEntity를 그대로 내보내면 pw(해시)까지 노출되므로 필요한 필드만 담음.
  */
 @Getter
 @Builder

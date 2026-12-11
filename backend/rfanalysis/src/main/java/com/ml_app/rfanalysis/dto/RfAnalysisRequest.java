@@ -5,9 +5,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+/** Random Forest 분석 결과 저장 요청 */
 @Getter
 @Setter
-@ToString // 로그 찍어보기 편하게 추가
+@ToString // 로그 확인용
 public class RfAnalysisRequest {
 
     @JsonProperty("inputDataNm")

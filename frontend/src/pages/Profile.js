@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CreditCard, KeyRound, ShieldCheck, UserRound, WalletCards, CheckCircle2 } from 'lucide-react';
 import { getMyInfo } from '../api/auth';
 
+// 마이페이지 (내 정보·구독 현황)
 const Profile = () => {
   const [userInfo, setUserInfo] = useState(null);
   const [loading, setLoading]   = useState(true);

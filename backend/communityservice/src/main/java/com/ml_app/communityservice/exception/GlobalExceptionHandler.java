@@ -10,10 +10,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * JwtUtil이 던지는 IllegalArgumentException (토큰 만료, 형식 오류 등)
-     * 500 → 401로 변환해서 프론트 interceptor가 자동 재발급하도록 함
-     */
+    /** JwtUtil의 IllegalArgumentException(토큰 만료·형식 오류)을 401로 바꿔 프론트 interceptor가 토큰을 재발급하게 함 */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException e) {
         return ResponseEntity

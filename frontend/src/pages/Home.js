@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tokenStorage } from '../api/auth';
 
+// 랜딩 페이지 (로그인 여부에 따라 시작 버튼 대상만 다름)
 const Home = () => {
   const navigate  = useNavigate();
   const isLoggedIn = !!tokenStorage.getAccess();

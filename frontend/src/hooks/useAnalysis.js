@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { readSeriesFile } from '../utils/readSeriesFile';
 
+// 업로드한 CSV/XLSX에서 분석용 숫자 시계열을 읽어 둠
 export const useSeriesFile = () => {
   const [file, setFile] = useState({ name: null, values: [] });
-  const latest = useRef(0);
+  const latest = useRef(0); // 마지막 파일 선택 번호 (늦게 끝난 이전 읽기 결과를 가려냄)
 
   const handleFile = async (e) => {
     const picked = e.target.files[0];
@@ -51,6 +52,7 @@ export const useAnalysisRun = () => {
     setResult(message);
   };
 
+  // 학습 진행률은 90%까지만 올리고, 예측·채점이 끝난 finish에서 100%로 맞춤
   const onEpoch = (epoch, totalEpochs, loss) => {
     setProgress(Math.round((epoch / totalEpochs) * 90));
     setLossData((prev) => [...prev, { epoch, loss: Number(loss.toPrecision(6)) }]);

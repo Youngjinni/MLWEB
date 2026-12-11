@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signup } from '../api/auth';
 
+// 회원가입 화면. 성공하면 서버 응답 문구를 띄우고 로그인 화면으로 이동
 function Signup() {
   const [id, setId]       = useState('');
   const [pw, setPw]       = useState('');

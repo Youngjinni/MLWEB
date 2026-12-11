@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** Random Forest 분석 결과 (ML_MODEL_RF) */
 @Entity
 @Table(name = "ML_MODEL_RF")
 @Getter

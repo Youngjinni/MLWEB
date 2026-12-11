@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** 리프레시 토큰 테이블 (ML_USER_TOKEN). 토큰을 Redis로 옮긴 뒤로 쓰지 않음 */
 @Entity
 @Table(name = "ML_USER_TOKEN")
 @Getter
@@ -36,7 +37,7 @@ public class UserTokenEntity {
     @Column(name = "DEVICE_INFO", length = 255)
     private String deviceInfo; // 로그인 기기 정보 (예: Chrome, Android 등)
 
-    // --- 비즈니스 로직: 토큰 갱신 ---
+    /** 토큰 값과 만료 일시 갱신 */
     public void updateToken(String newToken, LocalDateTime newExpiry) {
         this.refreshToken = newToken;
         this.expiryDt = newExpiry;

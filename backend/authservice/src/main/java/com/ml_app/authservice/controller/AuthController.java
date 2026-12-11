@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/** 회원가입·로그인·토큰 재발급·로그아웃·내 정보 API */
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -27,20 +28,14 @@ public class AuthController {
         return ResponseEntity.ok("회원가입이 완료되었습니다.");
     }
 
-    /**
-     * 로그인 → AccessToken + RefreshToken 반환
-     * 프론트: accessToken은 메모리(or 짧은 localStorage), refreshToken은 HttpOnly Cookie 권장
-     */
+    /** 로그인. Access Token과 Refresh Token을 응답 바디로 반환 */
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest request) {
         TokenResponse tokens = authService.login(request.getId(), request.getPw());
         return ResponseEntity.ok(tokens);
     }
 
-    /**
-     * Access Token 재발급.
-     * 요청 바디: { "refreshToken": "..." }
-     */
+    /** 토큰 재발급(Refresh Token도 새로 발급). 요청 바디: { "refreshToken": "..." } */
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(@RequestBody Map<String, String> body) {
         String refreshToken = body.get("refreshToken");
@@ -51,10 +46,7 @@ public class AuthController {
         return ResponseEntity.ok(tokens);
     }
 
-    /**
-     * 로그아웃: Redis에서 Refresh Token 삭제.
-     * Access Token의 userId로 처리.
-     */
+    /** 로그아웃. Access Token의 userId로 Redis의 Refresh Token 삭제 */
     @PostMapping("/logout")
     public ResponseEntity<String> logout(
             @RequestHeader("Authorization") String authHeader) {

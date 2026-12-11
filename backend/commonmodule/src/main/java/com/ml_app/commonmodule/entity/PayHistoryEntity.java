@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** 결제 이력 (ML_PAY_HIS). PaymentEntity와 같은 테이블을 매핑함 */
 @Entity
 @Table(name = "ML_PAY_HIS")
 @Getter
@@ -51,21 +52,16 @@ public class PayHistoryEntity {
 
     // --- 비즈니스 로직 ---
 
-    /**
-     * 결제 완료 처리
-     */
+    /** 결제 완료 처리 (승인 시점부터 30일 구독) */
     public void completePayment(String paymentKey, String method) {
         this.status = "DONE";
         this.paymentKey = paymentKey;
         this.method = method;
         this.paidDt = LocalDateTime.now();
-        // 보통 결제 시점으로부터 30일 뒤 만료
         this.expireDt = this.paidDt.plusDays(30);
     }
 
-    /**
-     * 결제 취소 처리
-     */
+    /** 결제 취소 처리 */
     public void cancelPayment() {
         this.status = "CANCELED";
     }

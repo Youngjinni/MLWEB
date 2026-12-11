@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const BASE_URL = process.env.REACT_APP_API_URL || '';
 
+// 액세스·리프레시 토큰을 localStorage에 보관
 export const tokenStorage = {
   getAccess:  ()       => localStorage.getItem('accessToken'),
   getRefresh: ()       => localStorage.getItem('refreshToken'),
@@ -25,6 +26,7 @@ API.interceptors.request.use((config) => {
 });
 
 // 응답 interceptor: 401 또는 500(토큰 만료 메시지) 시 자동 재발급
+// 재발급 중에 실패한 다른 요청은 큐에서 새 토큰을 기다렸다가 다시 보냄
 let isRefreshing = false;
 let pendingQueue = [];
 
@@ -74,6 +76,7 @@ API.interceptors.response.use(
       }
 
       try {
+        // API 인스턴스로 보내면 이 요청도 interceptor를 타므로 기본 axios 사용
         const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
         tokenStorage.save(data);
         processPending(null, data.accessToken);
@@ -96,6 +99,7 @@ API.interceptors.response.use(
 export const signup  = (id, pw, nm, email) =>
   axios.post(`${BASE_URL}/auth/signup`, { id, pw, nm, email });
 
+// 기본 axios 사용: API 인스턴스면 로그인 실패 401이 토큰 재발급·/login 이동으로 이어짐
 export const login = async (id, pw) => {
   const response = await axios.post(`${BASE_URL}/auth/login`, { id, pw });
   tokenStorage.save(response.data);

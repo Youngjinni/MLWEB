@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
+/** Access·Refresh Token 발급과 파싱. 서명 알고리즘은 jwt.secret 길이에 따라 HS256/384/512로 정해짐 */
 @Component
 public class JwtUtil {
 
@@ -48,7 +49,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("type", "refresh")
-                .claim("jti", UUID.randomUUID().toString())
+                .claim("jti", UUID.randomUUID().toString()) // 토큰마다 고유값. Rotation 검증용
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + refreshTokenExpiry))
                 .signWith(getKey())

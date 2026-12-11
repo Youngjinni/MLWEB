@@ -6,10 +6,11 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
+/** 결제 기록 (ML_PAY_HIS). 빌링키도 STATUS='BILLING_KEY' 행의 PAYMENT_KEY에 저장함 */
 @Entity
 @Table(name = "ML_PAY_HIS")
 @Getter
-@Setter  // updateStatus가 직접 필드를 바꾸므로 @Setter 추가 or 명시적 메서드 사용
+@Setter
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor

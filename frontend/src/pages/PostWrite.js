@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { API } from '../api/auth';
 
+// 게시글 작성 화면
 const PostWrite = () => {
   const [postNm, setPostNm]     = useState('');
   const [cont, setCont]         = useState('');

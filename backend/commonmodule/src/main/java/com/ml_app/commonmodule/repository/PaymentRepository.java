@@ -12,13 +12,11 @@ import java.util.Optional;
 @Repository
 public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
 
-    /** 사용자의 등록된 빌링키 조회 (가장 최근 것) */
+    /** 사용자의 빌링키 행 조회 (STATUS='BILLING_KEY', 최신순) */
     @Query("SELECT p FROM PaymentEntity p WHERE p.userId = :userId AND p.status = 'BILLING_KEY' ORDER BY p.crtrDt DESC")
     Optional<PaymentEntity> findActiveBillingKey(@Param("userId") Long userId);
 
-    /** 결제 이력 조회 */
     List<PaymentEntity> findByUserIdAndStatusOrderByCrtrDtDesc(Long userId, String status);
 
-    /** 전체 결제 이력 */
     List<PaymentEntity> findByUserIdOrderByCrtrDtDesc(Long userId);
 }

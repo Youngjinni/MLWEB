@@ -9,6 +9,7 @@ app = FastAPI(title="ML Service")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 def verify_subscription(authorization: str) -> int:
+    """Bearer 액세스 토큰을 검증하고, 구독자면 사용자 ID(sub)를 돌려줌."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Authorization 헤더가 없습니다.")
     token = authorization[7:]
@@ -56,12 +57,12 @@ class MlResponse(BaseModel):
     train_final_loss: float
 
     # 검증 세트 결과
-    test_predictions: List[PredictionRow]  # 정확한 예측값 목록
+    test_predictions: List[PredictionRow]  # 검증 세트 행별 예측값
     test_mse: float
     test_mae: float
     test_rmse: float
     direction_accuracy: float   # 방향 정확도(%)
-    accuracy: Optional[float]   # 전체 추정 정확도
+    accuracy: Optional[float]   # 추정 정확도(%) = max(0, 1 - RMSE / (전체 데이터 범위 + 1e-9)) × 100, 1e-9는 0으로 나누기 방지
 
     # 차트용
     train_chart: List[dict]     # 학습 세트 actual vs predicted
@@ -70,6 +71,7 @@ class MlResponse(BaseModel):
 
 @app.post("/api/ml/lstm", response_model=MlResponse)
 async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
+    """서버 LSTM 학습 후 검증 세트 예측값·지표 반환."""
     verify_subscription(authorization)
     import tensorflow as tf
 
@@ -77,24 +79,21 @@ async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
     if len(data) < req.window_size + 10:
         raise HTTPException(status_code=400, detail="데이터가 부족합니다.")
 
-    # 정규화
+    # min-max 정규화 (전체 구간 기준)
     d_min, d_max = data.min(), data.max()
     scale = d_max - d_min if d_max != d_min else 1.0
     scaled = (data - d_min) / scale
 
-    # 윈도우 슬라이딩
     xs, ys = [], []
     for i in range(len(scaled) - req.window_size):
         xs.append(scaled[i:i + req.window_size].reshape(-1, 1))
         ys.append(scaled[i + req.window_size])
     xs, ys = np.array(xs), np.array(ys)
 
-    # Train / Test 분리
     split = int(len(xs) * (1 - req.test_ratio))
     X_train, X_test = xs[:split], xs[split:]
     y_train, y_test = ys[:split], ys[split:]
 
-    # 모델
     model = tf.keras.Sequential([
         tf.keras.layers.LSTM(req.neurons, input_shape=(req.window_size, 1)),
         tf.keras.layers.Dense(1)
@@ -111,17 +110,14 @@ async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
     model.fit(X_train, y_train, epochs=req.epochs,
               batch_size=req.batch_size, verbose=0, callbacks=[LossCallback()])
 
-    # 학습 세트 예측
     train_preds_s = model.predict(X_train, verbose=0).flatten()
     train_preds   = train_preds_s * scale + d_min
     train_actual  = y_train * scale + d_min
 
-    # 검증 세트 예측
     test_preds_s = model.predict(X_test, verbose=0).flatten()
     test_preds   = test_preds_s * scale + d_min
     test_actual  = y_test * scale + d_min
 
-    # 검증 지표
     test_mse  = float(np.mean((test_actual - test_preds) ** 2))
     test_mae  = float(np.mean(np.abs(test_actual - test_preds)))
     test_rmse = float(np.sqrt(test_mse))
@@ -133,7 +129,7 @@ async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
 
     accuracy = max(0.0, 1.0 - test_rmse / (d_max - d_min + 1e-9)) * 100
 
-    # 정확한 예측값 목록 (검증 세트 전체)
+    # 표 표시용 행 (검증 세트 전체, 소수 둘째 자리 반올림)
     pred_rows = []
     for i in range(len(test_actual)):
         act = round(float(test_actual[i]), 2)
@@ -165,6 +161,7 @@ async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
 
 @app.post("/api/ml/rf", response_model=MlResponse)
 async def run_rf(req: RfRequest, authorization: str = Header(None)):
+    """서버 RandomForestRegressor 학습 후 검증 세트 예측값·지표 반환."""
     verify_subscription(authorization)
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.metrics import mean_squared_error, mean_absolute_error
@@ -228,7 +225,7 @@ async def run_rf(req: RfRequest, authorization: str = Header(None)):
         ))
 
     return MlResponse(
-        train_loss_history=[train_mse],
+        train_loss_history=[train_mse],  # RF는 epoch가 없어 학습 MSE 한 값만 보냄
         train_final_loss=train_mse,
         test_predictions=pred_rows,
         test_mse=round(test_mse, 6),

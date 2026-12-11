@@ -6,6 +6,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
+/** 회원 (ML_USER). ID 컬럼은 로그인 아이디, PK는 USER_ID */
 @Entity
 @Table(name = "ML_USER")
 @Getter
@@ -42,7 +43,7 @@ public class UserEntity {
     @Column(name = "CRTR_DT", updatable = false)
     private LocalDateTime crtrDt;
 
-    /** PaymentService에서 결제 성공/실패/취소 시 호출 */
+    /** 구독 상태 변경. PaymentService에서 결제 성공/실패/취소 시 호출함 */
     public void updateSubscription(boolean active) {
         this.subscYn  = active ? 1 : 0;
         this.subscDt  = active ? LocalDateTime.now() : null;

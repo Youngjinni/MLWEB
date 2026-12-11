@@ -5,6 +5,7 @@ import { API } from '../api/auth';
 
 const TABS = ['전략 공유', '자유 게시판'];
 
+// 커뮤니티 게시글 목록 (최신 글이 위)
 const Community = () => {
   const [posts, setPosts]         = useState([]);
   const [activeTab, setActiveTab] = useState('전략 공유');

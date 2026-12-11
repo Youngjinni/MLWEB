@@ -63,8 +63,8 @@ public class TossPaymentClient {
     }
 
     /**
-     * 빌링키로 자동결제 실행
-     * 로그인 없이 서버에서 직접 호출 (월 1일 스케줄러용)
+     * 빌링키로 결제 실행
+     * 첫 달 결제와 월 1일 스케줄러에서 사용 (카드 재입력·로그인 불필요)
      */
     public TossPaymentResponse chargeWithBillingKey(String billingKey, String customerKey,
                                                      String orderId, Long chargeAmount) {
