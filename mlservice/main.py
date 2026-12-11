@@ -1,14 +1,40 @@
 import os
+import json
+import urllib.error
+import urllib.request
 import numpy as np
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from typing import Optional, List
 from jose import jwt, JWTError
 
 app = FastAPI(title="ML Service")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
+AUTH_SERVICE_URL = os.getenv("AUTH_SERVICE_URL", "http://authservice:8081")
 
-def verify_subscription(authorization: str) -> int:
+def fetch_subscription(authorization: str) -> int:
+    """authservice의 내 정보 API로 DB(ML_USER.SUBSC_YN)의 현재 구독 여부(0/1)를 받아옴."""
+    # 토큰의 subscYn 클레임은 발급 시점 값이라 구독 해지·만료가 바로 반영되지 않아 매 요청 DB 기준으로 확인
+    req = urllib.request.Request(f"{AUTH_SERVICE_URL}/auth/me", headers={"Authorization": authorization})
+    try:
+        with urllib.request.urlopen(req, timeout=3) as res:
+            body = json.load(res)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다.")
+        # 다른 오류를 403으로 넘기면 프런트가 구독 거절로 보고 결제 화면으로 보내므로 503으로 구분
+        raise HTTPException(status_code=503, detail="구독 정보를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise HTTPException(status_code=503, detail="구독 정보를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.")
+    except ValueError:
+        raise HTTPException(status_code=502, detail="구독 정보 응답 형식이 올바르지 않습니다.")
+    subsc = body.get("subscYn") if isinstance(body, dict) else None
+    if type(subsc) is not int or subsc not in (0, 1):  # bool·실수 등 계약 밖 값은 구독 승인으로 보지 않음
+        raise HTTPException(status_code=502, detail="구독 정보 응답 형식이 올바르지 않습니다.")
+    return subsc
+
+async def verify_subscription(authorization: str) -> int:
     """Bearer 액세스 토큰을 검증하고, 구독자면 사용자 ID(sub)를 돌려줌."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Authorization 헤더가 없습니다.")
@@ -16,13 +42,15 @@ def verify_subscription(authorization: str) -> int:
     try:
         # authservice(JJWT)는 JWT_SECRET 길이에 따라 HS256/384/512 중 하나로 서명함
         payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256", "HS384", "HS512"])
-        if payload.get("type") != "access":
-            raise HTTPException(status_code=401, detail="Access Token만 사용 가능합니다.")
-        if payload.get("subscYn", 0) != 1:
-            raise HTTPException(status_code=403, detail="구독자만 서버 ML을 사용할 수 있습니다.")
-        return int(payload["sub"])
-    except JWTError:
+        user_id = int(payload["sub"])
+    except (JWTError, KeyError, TypeError, ValueError):
         raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다.")
+    if payload.get("type") != "access":
+        raise HTTPException(status_code=401, detail="Access Token만 사용 가능합니다.")
+    # urllib는 동기 호출이라 이벤트 루프를 막지 않게 스레드풀에서 실행
+    if await run_in_threadpool(fetch_subscription, authorization) != 1:
+        raise HTTPException(status_code=403, detail="구독자만 이용 가능한 기능입니다.")
+    return user_id
 
 class LstmRequest(BaseModel):
     data: List[float]
@@ -72,7 +100,7 @@ class MlResponse(BaseModel):
 @app.post("/api/ml/lstm", response_model=MlResponse)
 async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
     """서버 LSTM 학습 후 검증 세트 예측값·지표 반환."""
-    verify_subscription(authorization)
+    await verify_subscription(authorization)
     import tensorflow as tf
 
     data = np.array(req.data, dtype=np.float32)
@@ -162,7 +190,7 @@ async def run_lstm(req: LstmRequest, authorization: str = Header(None)):
 @app.post("/api/ml/rf", response_model=MlResponse)
 async def run_rf(req: RfRequest, authorization: str = Header(None)):
     """서버 RandomForestRegressor 학습 후 검증 세트 예측값·지표 반환."""
-    verify_subscription(authorization)
+    await verify_subscription(authorization)
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.metrics import mean_squared_error, mean_absolute_error
 

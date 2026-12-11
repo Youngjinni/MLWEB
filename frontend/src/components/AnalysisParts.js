@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { BookOpen, FileSpreadsheet, Play, RefreshCw, Server, Settings, UploadCloud, Zap } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { isSubscribedUser } from '../utils/token';
@@ -15,18 +14,14 @@ const SAMPLE_ROWS = [
 const PAGE_SIZE = 20;
 const AXIS_TICK = { fill: '#8b95a1', fontSize: 12 };
 
-// 브라우저/서버 실행 모드 전환. 서버 모드는 구독자만 (아니면 결제 화면으로 이동)
+// 브라우저/서버 실행 모드 전환. 서버 모드 구독 여부는 분석 실행 때마다 서버가 DB로 확인함
+// (토큰 값은 결제 직후에도 비구독으로 남아 있어 여기서 막지 않고, 🔒는 안내 표시만)
 export const ModeToggle = ({ useServer, onChange }) => {
-  const navigate = useNavigate();
   const subscribed = isSubscribedUser();
-  const selectServer = () => {
-    if (!subscribed) { alert('구독자 전용 기능입니다.'); navigate('/payment'); return; }
-    onChange(true);
-  };
   return (
     <div className="segmented">
       <button className={!useServer ? 'is-active' : ''} type="button" onClick={() => onChange(false)}>브라우저</button>
-      <button className={useServer ? 'is-active' : ''} type="button" onClick={selectServer}>
+      <button className={useServer ? 'is-active' : ''} type="button" onClick={() => onChange(true)}>
         <Server size={13} className="icon-gap" />서버{!subscribed && ' 🔒'}
       </button>
     </div>

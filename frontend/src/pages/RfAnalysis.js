@@ -63,7 +63,7 @@ const RfAnalysis = () => {
       });
       await saveResult(d.accuracy, d.test_mse);
     } catch (err) {
-      if (err.response?.status === 403) { alert('구독자 전용 기능입니다.'); navigate('/payment'); }
+      if (err.response?.status === 403) { alert('구독자만 이용 가능한 기능입니다.'); navigate('/payment'); }
       else alert('서버 분석 중 오류가 발생했습니다.');
     } finally { run.setIsAnalyzing(false); }
   };

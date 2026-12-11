@@ -175,6 +175,7 @@ services:
       - "8085:8085"
     environment:
       - JWT_SECRET=${JWT_SECRET}
+      - AUTH_SERVICE_URL=http://authservice:8081
     networks:
       - mlweb-net
 
