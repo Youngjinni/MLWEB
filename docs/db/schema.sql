@@ -1,0 +1,124 @@
+-- ML Web 데이터베이스 스키마 (Oracle)
+-- 테이블은 JPA(spring.jpa.hibernate.ddl-auto=update)가 엔티티를 보고 만듭니다.
+-- 이 파일은 데모 DB(Oracle 21c XE)에 실제로 만들어진 테이블·컬럼·제약을
+-- 2026-12-11에 USER_TAB_COLUMNS·USER_CONSTRAINTS·USER_IND_COLUMNS로 조회해 옮긴 것입니다
+-- (제약 이름만 읽기 쉽게 바꿈, VARCHAR2 길이는 CHAR_LENGTH 기준). PK·UK 외의 인덱스는 없습니다.
+-- FK는 걸지 않았고(README "FK를 안 건 이유" 참고), 테이블 사이 관계는 USER_ID 등 ID 값으로만 표현합니다.
+-- 단일 PK 값은 시퀀스 없이 애플리케이션에서 System.currentTimeMillis() 기반으로 만들고, 좋아요 테이블은 기존 ID 둘을 묶은 복합 PK입니다.
+
+-- 회원
+CREATE TABLE ML_USER (
+  USER_ID   NUMBER(19,0)  NOT NULL,
+  ID        VARCHAR2(64)  NOT NULL,   -- 로그인 아이디
+  EMAIL     VARCHAR2(64)  NOT NULL,
+  NM        VARCHAR2(64)  NOT NULL,   -- 닉네임
+  PW        VARCHAR2(128) NOT NULL,   -- BCrypt 해시
+  SUBSC_YN  NUMBER(10,0),             -- 구독 여부 1/0 (서버 분석 때마다 이 값을 확인)
+  SUBSC_DT  TIMESTAMP(6),
+  CRTR_DT   TIMESTAMP(6),
+  CONSTRAINT PK_ML_USER PRIMARY KEY (USER_ID),
+  CONSTRAINT UK_ML_USER_ID UNIQUE (ID),
+  CONSTRAINT UK_ML_USER_EMAIL UNIQUE (EMAIL)
+);
+
+-- 리프레시 토큰 기록용 테이블 (지금 코드에서는 쓰지 않고, 리프레시 토큰은 Redis에서 관리)
+CREATE TABLE ML_USER_TOKEN (
+  TOKEN_ID      NUMBER(19,0)  NOT NULL,
+  USER_ID       NUMBER(19,0)  NOT NULL,   -- ML_USER.USER_ID
+  REFRESH_TOKEN VARCHAR2(512) NOT NULL,
+  EXPIRY_DT     TIMESTAMP(6)  NOT NULL,
+  DEVICE_INFO   VARCHAR2(255),
+  CRTR_DT       TIMESTAMP(6),
+  CONSTRAINT PK_ML_USER_TOKEN PRIMARY KEY (TOKEN_ID)
+);
+
+-- 결제 이력 (토스페이먼츠). PayHistoryEntity와 PaymentEntity 두 엔티티가 이 테이블에 매핑되며,
+-- PaymentEntity에는 ORDER_NAME 100, METHOD 20, STATUS 20 길이가 선언되어 있지만 실제 DB는 255로 만들어져 있습니다.
+CREATE TABLE ML_PAY_HIS (
+  PAY_ID      NUMBER(19,0) NOT NULL,
+  USER_ID     NUMBER(19,0) NOT NULL,      -- ML_USER.USER_ID
+  PAYMENT_KEY VARCHAR2(255),              -- 결제 행은 토스 결제 키, STATUS='BILLING_KEY' 행은 자동결제용 빌링키
+  ORDER_NAME  VARCHAR2(255),
+  AMOUNT      NUMBER(19,0) NOT NULL,
+  METHOD      VARCHAR2(255),
+  STATUS      VARCHAR2(255),              -- BILLING_KEY, DONE, FAILED, CANCELLED (PaymentService가 저장하는 값)
+  PAID_DT     TIMESTAMP(6),
+  EXPIRE_DT   TIMESTAMP(6),               -- 구독 만료 예정일
+  CRTR_DT     TIMESTAMP(6),
+  CONSTRAINT PK_ML_PAY_HIS PRIMARY KEY (PAY_ID)
+);
+
+-- LSTM 분석 결과
+CREATE TABLE ML_MODEL_LSTM (
+  ANAL_ID       NUMBER(19,0)  NOT NULL,
+  USER_ID       NUMBER(19,0)  NOT NULL,   -- ML_USER.USER_ID
+  INPUT_DATA_NM VARCHAR2(255),
+  WINDOW_SIZE   NUMBER(10,0),
+  HIDDEN_LAYERS NUMBER(10,0),
+  NEURONS       NUMBER(10,0),
+  EPOCHS        NUMBER(10,0),
+  BATCH_SIZE    NUMBER(10,0),
+  LEARNING_RATE FLOAT,
+  OPTIMIZER     VARCHAR2(255),
+  LOSS_VAL      FLOAT,
+  RESULT_JSON   CLOB,                     -- 예측값·지표 JSON
+  GRAPH_URL     VARCHAR2(255),
+  CRTR_DT       TIMESTAMP(6),
+  CONSTRAINT PK_ML_MODEL_LSTM PRIMARY KEY (ANAL_ID)
+);
+
+-- Random Forest 분석 결과
+CREATE TABLE ML_MODEL_RF (
+  ANAL_ID           NUMBER(19,0)  NOT NULL,
+  USER_ID           NUMBER(19,0)  NOT NULL,   -- ML_USER.USER_ID
+  INPUT_DATA_NM     VARCHAR2(100),
+  N_ESTIMATORS      NUMBER(10,0),
+  MAX_DEPTH         NUMBER(10,0),
+  MIN_SAMPLES_SPLIT NUMBER(10,0),
+  CRITERION         VARCHAR2(255),
+  ACCURACY          FLOAT,
+  RESULT_JSON       CLOB,
+  GRAPH_URL         VARCHAR2(255),
+  CRTR_DT           TIMESTAMP(6),
+  CONSTRAINT PK_ML_MODEL_RF PRIMARY KEY (ANAL_ID)
+);
+
+-- 커뮤니티 게시글
+CREATE TABLE ML_COMM_POST (
+  POST_ID  NUMBER(19,0) NOT NULL,
+  USER_ID  NUMBER(19,0) NOT NULL,   -- 작성자 ML_USER.USER_ID
+  POST_NM  VARCHAR2(255),
+  CONT     VARCHAR2(255),
+  IMG_URL  CLOB,
+  LIKE_CNT NUMBER(19,0),            -- 좋아요 수 (좋아요 처리 때 행 잠금 후 다시 셈)
+  VIEW_CNT NUMBER(19,0),
+  CRTR_DT  TIMESTAMP(6),
+  CONSTRAINT PK_ML_COMM_POST PRIMARY KEY (POST_ID)
+);
+
+-- 게시글 좋아요: 복합 PK로 게시글·사용자 조합당 한 행만 존재
+CREATE TABLE ML_COMM_POST_LIKE (
+  POST_ID NUMBER(19,0) NOT NULL,    -- ML_COMM_POST.POST_ID
+  USER_ID NUMBER(19,0) NOT NULL,    -- ML_USER.USER_ID
+  LIKE_YN NUMBER(10,0),             -- 1 좋아요, 0 취소
+  CONSTRAINT PK_ML_COMM_POST_LIKE PRIMARY KEY (POST_ID, USER_ID)
+);
+
+-- 댓글
+CREATE TABLE ML_COMM_CMET (
+  CMET_ID  NUMBER(19,0) NOT NULL,
+  POST_ID  NUMBER(19,0) NOT NULL,   -- ML_COMM_POST.POST_ID
+  USER_ID  NUMBER(19,0) NOT NULL,   -- ML_USER.USER_ID
+  CONT     VARCHAR2(4000),
+  LIKE_CNT NUMBER(19,0),
+  CRTR_DT  TIMESTAMP(6),
+  CONSTRAINT PK_ML_COMM_CMET PRIMARY KEY (CMET_ID)
+);
+
+-- 댓글 좋아요
+CREATE TABLE ML_COMM_CMET_LIKE (
+  CMET_ID NUMBER(19,0) NOT NULL,    -- ML_COMM_CMET.CMET_ID
+  USER_ID NUMBER(19,0) NOT NULL,    -- ML_USER.USER_ID
+  LIKE_YN NUMBER(10,0),
+  CONSTRAINT PK_ML_COMM_CMET_LIKE PRIMARY KEY (CMET_ID, USER_ID)
+);

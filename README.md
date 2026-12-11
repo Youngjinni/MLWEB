@@ -1,5 +1,13 @@
 # ML Web
 
+[![CI](https://github.com/Youngjinni/MLWEB/actions/workflows/ci.yml/badge.svg)](https://github.com/Youngjinni/MLWEB/actions/workflows/ci.yml)
+
+> **한눈에 보기**
+> - CSV를 올리면 LSTM·Random Forest 예측을 웹에서 바로 돌려 보는 구독형 서비스 (3인 팀 프로젝트). 구독자는 서버(TensorFlow·scikit-learn), 비구독자는 브라우저(TensorFlow.js, RF는 신경망으로 근사)에서 실행
+> - Spring Boot MSA 6개 + FastAPI, Oracle·Redis, JWT 토큰 회전, 토스페이먼츠 월 자동결제
+> - **내 역할: 팀장, 백엔드·데이터베이스 담당** (서비스 설계·구현, 테이블 설계, 결제·인증)
+> - 완성 후에도 버그를 직접 찾아 고쳤습니다: 동시 요청·접근 제어는 동작을 검증하고, 메모리는 수정 전후 남은 텐서 수를 측정 → [변경 이력](#변경-이력)
+
 LSTM이랑 Random Forest로 시계열/회귀 예측을 웹에서 바로 돌려볼 수 있게 만든 서비스입니다. 비구독자는 브라우저(TensorFlow.js)로, 구독자는 서버 자원으로 분석을 실행합니다.
 
 Spring Boot MSA로 백엔드를 나눠서 작업해봤고, 결제는 토스페이먼츠 빌링키 방식으로 매월 자동결제가 되도록 구현했습니다.
@@ -37,7 +45,7 @@ ML 분석을 해보려면 보통 Python 환경 세팅하고, 라이브러리 깔
 - Oracle XE 21c
 - Redis (Refresh Token 저장)
 - Docker / Docker Compose
-- GitHub Actions (authservice 이미지를 Docker Hub에 올리고 OCI 서버에 배포하는 워크플로. 지금은 서버를 내려서 수동 실행으로만 남겨 둠)
+- GitHub Actions: master 푸시·PR마다 프론트 테스트·백엔드 빌드 자동 실행(CI) / 배포 워크플로(authservice 이미지를 Docker Hub에 올리고 OCI 서버에 배포. 서버를 내린 뒤로는 수동 실행만 남겨 둠)
 
 **결제**
 - Toss Payments 빌링 API
@@ -91,6 +99,12 @@ Oracle에서 FK를 걸면 부모 레코드 변경 시 자식 테이블까지 락
 **브라우저 모드 RF는 진짜 RF가 아님**
 
 서버 모드는 scikit-learn으로 실제 RandomForestRegressor를 돌리지만, 브라우저는 TensorFlow.js만 쓸 수 있어서 Dense 신경망으로 비슷하게 근사했습니다. 엄밀하게는 RF가 아니라서 이 부분은 README에도 명시해두는 게 맞다고 생각했습니다.
+
+## DB 설계
+
+테이블 9개, FK 없이 애플리케이션에서 관계를 관리합니다.
+- [ERD와 설계 메모](docs/db/ERD.md): 좋아요 중복·동시성, 구독 확인, PK 생성, 앞으로 필요한 인덱스
+- [schema.sql](docs/db/schema.sql): 데모 DB에서 조회한 실제 테이블 정의
 
 ## 로컬 실행
 
