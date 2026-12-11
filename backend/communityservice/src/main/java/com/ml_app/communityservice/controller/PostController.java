@@ -45,13 +45,22 @@ public class PostController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 3. 좋아요 클릭 (인증 필요)
+    // 3. 좋아요 클릭 (인증 필요): 처음 누르면 좋아요, 다시 누르면 취소
     @PostMapping("/posts/{id}/like")
-    public ResponseEntity<Long> likePost(
+    public ResponseEntity<Map<String, Object>> likePost(
             @PathVariable("id") Long id,
             @RequestHeader("Authorization") String authHeader) {
-        jwtUtil().getUserIdFromHeader(authHeader); // 인증 확인 (userId는 현재 사용 안 함)
-        return ResponseEntity.ok(postService.increasePostLike(id));
+        Long userId = jwtUtil().getUserIdFromHeader(authHeader);
+        return ResponseEntity.ok(postService.togglePostLike(id, userId));
+    }
+
+    // 3-1. 내가 이 글에 좋아요를 눌렀는지 조회 (인증 필요)
+    @GetMapping("/posts/{id}/like")
+    public ResponseEntity<Map<String, Boolean>> getLikeStatus(
+            @PathVariable("id") Long id,
+            @RequestHeader("Authorization") String authHeader) {
+        Long userId = jwtUtil().getUserIdFromHeader(authHeader);
+        return ResponseEntity.ok(Map.of("liked", postService.isPostLiked(id, userId)));
     }
 
     // 4. 댓글 목록 조회 (인증 불필요)

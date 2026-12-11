@@ -2,14 +2,17 @@ package com.ml_app.communityservice.service;
 
 import com.ml_app.commonmodule.entity.PostEntity;
 import com.ml_app.commonmodule.entity.CommentEntity;
+import com.ml_app.commonmodule.entity.PostLikeEntity;
 import com.ml_app.commonmodule.repository.PostRepository;
 import com.ml_app.commonmodule.repository.CommentRepository;
+import com.ml_app.commonmodule.repository.PostLikeRepository;
 import com.ml_app.communityservice.dto.PostDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +20,7 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
+    private final PostLikeRepository postLikeRepository;
 
     @Transactional
     public PostEntity createPost(PostDto postDto, Long currentUserId) {
@@ -32,18 +36,35 @@ public class PostService {
 
         return postRepository.save(post);
     }
-    // 기존 좋아요에 +1
+    // 좋아요 토글: 한 계정당 한 번만 +1, 다시 누르면 취소(-1)
+    // 누가 눌렀는지는 ML_COMM_POST_LIKE(USER_ID, POST_ID 복합키)에 기록
     @Transactional
-    public Long increasePostLike(Long postId) {
-        PostEntity post = postRepository.findById(postId)
+    public Map<String, Object> togglePostLike(Long postId, Long userId) {
+        // 게시글 행을 잠가 같은 글에 동시에 들어온 요청이 순서대로 처리되게 함
+        PostEntity post = postRepository.findByIdForUpdate(postId)
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
 
-        // 기존 좋아요 수에 +1 (null 체크 포함)
-        Long currentLike = post.getLikeCnt() == null ? 0L : post.getLikeCnt();
-        post.updateLikeCount(true); // 만약 PostEntity에 이 메서드가 없다면 아래처럼 직접 넣으세요.
-        // post.setLikeCnt(currentLike + 1);
+        PostLikeEntity like = postLikeRepository.findByUserIdAndPostId(userId, postId).orElse(null);
+        boolean liked;
+        if (like == null) {
+            postLikeRepository.save(PostLikeEntity.builder().userId(userId).postId(postId).build());
+            liked = true;
+        } else {
+            liked = !Integer.valueOf(1).equals(like.getLikeYn());
+            like.toggleLike(liked);
+        }
+        // +1/-1 대신 기록 수로 다시 세어, 예전 버그로 부풀려진 개수도 실제 값으로 맞춤
+        postLikeRepository.flush();
+        post.syncLikeCount(postLikeRepository.countByPostIdAndLikeYn(postId, 1));
 
-        return post.getLikeCnt();
+        return Map.of("likeCnt", post.getLikeCnt(), "liked", liked);
+    }
+
+    // 현재 사용자가 이 글에 좋아요를 누른 상태인지
+    public boolean isPostLiked(Long postId, Long userId) {
+        return postLikeRepository.findByUserIdAndPostId(userId, postId)
+                .map(like -> Integer.valueOf(1).equals(like.getLikeYn()))
+                .orElse(false);
     }
 
     /**

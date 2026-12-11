@@ -328,6 +328,7 @@ button { font-family: inherit; cursor: pointer; }
   font-size: .9rem; font-weight: 600; transition: background .15s;
 }
 .like-button:hover { background: #fff1f0; }
+.like-button.liked { background: #fff1f0; border-color: var(--red); }
 .comments-section h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 16px; }
 .comment-input-row { display: flex; gap: 10px; margin-bottom: 24px; }
 .comment-item { padding: 14px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 10px; }

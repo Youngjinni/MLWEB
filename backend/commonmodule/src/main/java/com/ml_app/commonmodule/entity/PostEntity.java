@@ -60,7 +60,15 @@ public class PostEntity {
      * 좋아요 수 업데이트 (증가/감소)
      */
     public void updateLikeCount(boolean isPlus) {
-        this.likeCnt = isPlus ? this.likeCnt + 1 : Math.max(0, this.likeCnt - 1);
+        long current = this.likeCnt == null ? 0L : this.likeCnt; // DB 값이 NULL이어도 0으로 처리
+        this.likeCnt = isPlus ? current + 1 : Math.max(0, current - 1);
+    }
+
+    /**
+     * 좋아요 수를 실제 기록 수로 맞춤
+     */
+    public void syncLikeCount(long count) {
+        this.likeCnt = count;
     }
 
     /**

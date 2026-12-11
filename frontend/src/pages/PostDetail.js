@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Eye, Heart, MessageCircle, Send } from 'lucide-react';
-import { API } from '../api/auth';
+import { API, tokenStorage } from '../api/auth';
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -11,8 +11,17 @@ const PostDetail = () => {
   const [loading, setLoading]         = useState(true);
   const [comments, setComments]       = useState([]);
   const [commentInput, setCommentInput] = useState('');
+  const [liked, setLiked]             = useState(false);
+  const [likeBusy, setLikeBusy]       = useState(false);
+  const likeBusyRef  = useRef(false);  // 연타로 요청이 겹치지 않게 막음
+  const likeTouched  = useRef(false);  // 사용자가 이미 눌렀으면 늦게 온 초기 상태 응답은 무시
+  const currentId    = useRef(id);     // 다른 글로 이동한 뒤 도착한 응답은 무시
 
   useEffect(() => {
+    let cancelled = false;
+    currentId.current = id;
+    likeTouched.current = false;
+    setLiked(false);
     const fetchData = async () => {
       try {
         const [postRes, commentRes] = await Promise.all([
@@ -21,6 +30,14 @@ const PostDetail = () => {
         ]);
         setPost(postRes.data);
         setComments(commentRes.data);
+        // 로그인 상태면 내가 이미 좋아요를 눌렀는지 불러옴 (실패해도 게시글은 그대로 보여 줌)
+        if (tokenStorage.getAccess()) {
+          API.get(`/api/community/posts/${id}/like`)
+            .then((res) => {
+              if (!cancelled && !likeTouched.current) setLiked(Boolean(res.data.liked));
+            })
+            .catch(() => {});
+        }
       } catch (err) {
         console.error('데이터 로드 실패:', err);
         alert('데이터를 불러올 수 없습니다.');
@@ -30,14 +47,25 @@ const PostDetail = () => {
       }
     };
     if (id) fetchData();
+    return () => { cancelled = true; };
   }, [id, navigate]);
 
   const handleLike = async () => {
+    if (likeBusyRef.current) return;
+    likeBusyRef.current = true;
+    likeTouched.current = true;
+    setLikeBusy(true);
+    const postId = id;
     try {
-      const res = await API.post(`/api/community/posts/${id}/like`);
-      setPost({ ...post, likeCnt: res.data });
+      const res = await API.post(`/api/community/posts/${postId}/like`);
+      if (currentId.current !== postId) return;
+      setPost((prev) => ({ ...prev, likeCnt: res.data.likeCnt }));
+      setLiked(res.data.liked);
     } catch {
       alert('좋아요 처리에 실패했습니다.');
+    } finally {
+      likeBusyRef.current = false;
+      setLikeBusy(false);
     }
   };
 
@@ -78,8 +106,8 @@ const PostDetail = () => {
             </div>
           )}
           <div className="detail-actions">
-            <button className="like-button" type="button" onClick={handleLike}>
-              <Heart size={16} /> 좋아요 {post.likeCnt || 0}
+            <button className={`like-button${liked ? ' liked' : ''}`} type="button" onClick={handleLike} aria-pressed={liked} disabled={likeBusy}>
+              <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> 좋아요 {post.likeCnt || 0}
             </button>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '.85rem', color: 'var(--muted)' }}>
               <Eye size={15} /> 조회 {post.viewCnt || 0}
