@@ -102,7 +102,7 @@ const RfAnalysis = () => {
       const { min, max } = minMax(fileData); // 추정 정확도 분모는 서버(mlservice)와 같이 전체 구간 범위
       const { metrics, raw } = computeMetrics(yTest, preds, max - min, split);
       run.finish({ rows: buildPredictionRows(yTest, preds, split), metrics, message: '브라우저 RF 분석 완료' });
-      await saveResult(metrics.accuracy, raw.mse);
+      await saveResult(raw.accuracy, raw.mse); // 저장은 반올림 전 값
     } catch (err) {
       alert('에러: ' + err.message);
     } finally {

@@ -29,7 +29,8 @@ public class LstmAnalysisService {
                 .learningRate(dto.getLearningRate())
                 .optimizer(dto.getOptimizer())
                 .resultJson(dto.getResultJson())
-                .lossVal(0.0) // TODO: 요청의 lossVal을 쓰지 않고 0.0 고정 (graphUrl도 저장하지 않음)
+                .lossVal(dto.getLossVal() == null ? 0.0 : dto.getLossVal()) // 값이 없으면 엔티티 기본값과 같은 0.0
+                .graphUrl(dto.getGraphUrl())
                 .build();
 
         lstmRepository.save(entity);
