@@ -6,9 +6,12 @@ import com.ml_app.authservice.dto.TokenResponse;
 import com.ml_app.authservice.dto.UserResponseDto;
 import com.ml_app.authservice.service.AuthService;
 import com.ml_app.authservice.util.JwtUtil;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -50,8 +53,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<String> logout(
             @RequestHeader("Authorization") String authHeader) {
-        String jwt    = authHeader.substring(7);
-        Long   userId = jwtUtil.getUserIdFromToken(jwt);
+        Long userId = userIdFromHeader(authHeader);
         authService.logout(userId);
         return ResponseEntity.ok("로그아웃 되었습니다.");
     }
@@ -60,7 +62,18 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<UserResponseDto> getMyInfo(
             @RequestHeader("Authorization") String authHeader) {
-        Long userId = jwtUtil.getUserIdFromToken(authHeader.substring(7));
+        Long userId = userIdFromHeader(authHeader);
         return ResponseEntity.ok(authService.getMyInfo(userId));
+    }
+
+    /** "Bearer <token>" 헤더에서 userId 추출. 형식이 틀리거나 토큰이 유효하지 않으면 500이 아니라 401 */
+    private Long userIdFromHeader(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer "))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authorization 헤더가 없거나 형식이 잘못되었습니다.");
+        try {
+            return jwtUtil.getUserIdFromToken(authHeader.substring(7));
+        } catch (JwtException | IllegalArgumentException e) { // 만료·서명 오류·형식 오류, sub가 숫자가 아님
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다.");
+        }
     }
 }

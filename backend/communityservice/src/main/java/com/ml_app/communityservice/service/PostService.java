@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +41,7 @@ public class PostService {
     public Map<String, Object> togglePostLike(Long postId, Long userId) {
         // 게시글 행을 잠가 같은 글의 동시 요청을 한 번에 하나씩 처리함
         PostEntity post = postRepository.findByIdForUpdate(postId)
-                .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new NoSuchElementException("게시글을 찾을 수 없습니다.")); // 404
 
         PostLikeEntity like = postLikeRepository.findByUserIdAndPostId(userId, postId).orElse(null);
         boolean liked;

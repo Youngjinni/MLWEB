@@ -2,6 +2,7 @@ package com.ml_app.commonmodule.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
@@ -22,11 +23,11 @@ public class JwtUtil {
 
     /**
      * Authorization 헤더({@code Bearer <token>})에서 userId 추출.
-     * 실패 시 IllegalArgumentException을 던지고, 각 서비스의 GlobalExceptionHandler가 401로 바꿈.
+     * 실패 시 InvalidTokenException을 던지고, 각 서비스의 GlobalExceptionHandler가 401로 바꿈.
      */
     public Long getUserIdFromHeader(String authorizationHeader) {
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("Authorization 헤더가 없거나 형식이 잘못되었습니다.");
+            throw new InvalidTokenException("Authorization 헤더가 없거나 형식이 잘못되었습니다.");
         }
         String token = authorizationHeader.substring(7);
 
@@ -38,15 +39,21 @@ public class JwtUtil {
                     .parseSignedClaims(token)
                     .getPayload();
         } catch (ExpiredJwtException e) {
-            throw new IllegalArgumentException("Access Token이 만료되었습니다.");
+            throw new InvalidTokenException("Access Token이 만료되었습니다.");
+        } catch (JwtException | IllegalArgumentException e) { // 서명 불일치·형식 오류 (예전에는 500으로 나감)
+            throw new InvalidTokenException("유효하지 않은 토큰입니다.");
         }
 
         // Refresh Token으로 API를 직접 호출하는 시도 차단
         String tokenType = (String) claims.get("type");
         if (!"access".equals(tokenType)) {
-            throw new IllegalArgumentException("Access Token만 사용 가능합니다.");
+            throw new InvalidTokenException("Access Token만 사용 가능합니다.");
         }
 
-        return Long.parseLong(claims.getSubject());
+        try {
+            return Long.parseLong(claims.getSubject());
+        } catch (NumberFormatException e) {
+            throw new InvalidTokenException("유효하지 않은 토큰입니다.");
+        }
     }
 }
