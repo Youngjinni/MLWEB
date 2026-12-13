@@ -44,6 +44,8 @@ const Payment = () => {
 
   const handleSubscribe = async () => {
     if (!window.TossPayments) return alert('결제 모듈 로드 중입니다. 잠시 후 다시 시도해주세요.');
+    // customerKey에 userId가 필요하므로 내 정보를 불러오기 전에는 진행하지 않음
+    if (!userInfo) return alert('사용자 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
     setLoading(true);
 
     try {

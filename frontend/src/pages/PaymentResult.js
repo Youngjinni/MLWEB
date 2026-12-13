@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { API } from '../api/auth';
@@ -12,6 +12,7 @@ const PaymentResult = ({ success }) => {
   const [params]   = useSearchParams();
   const [status, setStatus] = useState('processing'); // processing | done | error
   const navigate = useNavigate();
+  const requestedKey = useRef(null); // 같은 authKey로 빌링키 발급을 두 번 요청하지 않게 (개발 모드 StrictMode는 effect를 두 번 실행)
 
   useEffect(() => {
     if (!success) { setStatus('error'); return; }
@@ -20,6 +21,8 @@ const PaymentResult = ({ success }) => {
     const customerKey = params.get('customerKey');
 
     if (!authKey || !customerKey) { setStatus('error'); return; }
+    if (requestedKey.current === authKey) return;
+    requestedKey.current = authKey;
 
     // 서버에 빌링키 발급 + 첫 달 결제 요청
     API.post('/api/payment/billing/issue', { authKey, customerKey })

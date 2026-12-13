@@ -66,15 +66,16 @@ API.interceptors.response.use(
         });
       }
 
-      isRefreshing = true;
       const refreshToken = tokenStorage.getRefresh();
 
+      // 리프레시 토큰이 없으면 재발급 중 상태로 바꾸지 않고 바로 로그인 화면으로 (isRefreshing이 true로 남지 않게)
       if (!refreshToken) {
         tokenStorage.clear();
         window.location.href = '/login';
         return Promise.reject(error);
       }
 
+      isRefreshing = true;
       try {
         // API 인스턴스로 보내면 이 요청도 interceptor를 타므로 기본 axios 사용
         const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });

@@ -23,12 +23,14 @@ const PostDetail = () => {
     currentId.current = id;
     likeTouched.current = false;
     setLiked(false);
+    setLoading(true); // 다른 글로 이동하면 이전 글 내용 대신 로딩 표시
     const fetchData = async () => {
       try {
         const [postRes, commentRes] = await Promise.all([
           API.get(`/api/community/posts/${id}`),
           API.get(`/api/community/posts/${id}/comments`),
         ]);
+        if (cancelled) return; // 이미 다른 글로 이동했으면 이전 글 응답은 버림
         setPost(postRes.data);
         setComments(commentRes.data);
         // 로그인 상태면 내가 이미 좋아요를 눌렀는지 불러옴 (실패해도 게시글은 그대로 보여 줌)
@@ -40,11 +42,12 @@ const PostDetail = () => {
             .catch(() => {});
         }
       } catch (err) {
+        if (cancelled) return;
         console.error('데이터 로드 실패:', err);
         alert('데이터를 불러올 수 없습니다.');
         navigate('/posts');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     if (id) fetchData();

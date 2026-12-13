@@ -149,7 +149,7 @@ const Home = () => {
             <div className="guide-card">
               <div className="guide-num">01</div>
               <h4>파일 형식</h4>
-              <p>CSV 또는 XLSX 파일을 지원합니다. 첫 번째 열의 숫자 값을 자동으로 읽습니다.</p>
+              <p>CSV 또는 XLSX 파일을 지원합니다. 종가(close) 열을 먼저 찾아 읽고, 없으면 날짜를 뺀 첫 번째 숫자 열을 읽습니다.</p>
             </div>
             <div className="guide-card">
               <div className="guide-num">02</div>
