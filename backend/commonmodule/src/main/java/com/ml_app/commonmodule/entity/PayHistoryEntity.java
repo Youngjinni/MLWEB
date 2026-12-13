@@ -38,7 +38,7 @@ public class PayHistoryEntity {
 
     @Builder.Default
     @Column(name = "STATUS")
-    private String status = "READY"; // READY, DONE, CANCELED 등
+    private String status = "READY"; // READY, DONE, CANCELLED 등 (PaymentService가 저장하는 값과 같은 철자)
 
     @Column(name = "PAID_DT")
     private LocalDateTime paidDt; // 실제 결제 승인 시각
@@ -63,6 +63,6 @@ public class PayHistoryEntity {
 
     /** 결제 취소 처리 */
     public void cancelPayment() {
-        this.status = "CANCELED";
+        this.status = "CANCELLED";
     }
 }

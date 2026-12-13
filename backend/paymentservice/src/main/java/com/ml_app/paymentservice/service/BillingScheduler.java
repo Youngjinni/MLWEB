@@ -28,17 +28,21 @@ public class BillingScheduler {
         List<UserEntity> subscribers = userRepository.findBySubscYn(1);
         log.info("구독 중인 유저 수: {}", subscribers.size());
 
-        int success = 0, fail = 0;
+        int success = 0, fail = 0, noBillingKey = 0;
         for (UserEntity user : subscribers) {
             try {
-                paymentService.processMonthlyBilling(user);
-                success++;
+                if (paymentService.processMonthlyBilling(user)) {
+                    success++;
+                } else { // 구독 중인데 활성 빌링키가 없으면 결제하지 않았으므로 성공으로 세지 않음
+                    log.warn("자동결제 건너뜀(활성 빌링키 없음) - userId: {}", user.getUserId());
+                    noBillingKey++;
+                }
             } catch (Exception e) { // 한 명 실패해도 나머지 유저 결제는 계속 진행
                 log.error("자동결제 실패 - userId: {}, error: {}", user.getUserId(), e.getMessage());
                 fail++;
             }
         }
 
-        log.info("=== 월 정기결제 완료 - 성공: {}, 실패: {} ===", success, fail);
+        log.info("=== 월 정기결제 완료 - 성공: {}, 실패: {}, 빌링키 없음: {} ===", success, fail, noBillingKey);
     }
 }

@@ -82,4 +82,23 @@ public class TossPaymentClient {
         );
         return response.getBody();
     }
+
+    /**
+     * 결제 취소 (전액). 결제 승인 뒤 DB 저장이 실패했을 때 환불용
+     * Idempotency-Key 헤더를 넣어 같은 요청을 다시 보내도 한 번만 취소됨
+     */
+    public void cancelPayment(String paymentKey, String cancelReason, String idempotencyKey) {
+        Map<String, String> body = new HashMap<>();
+        body.put("cancelReason", cancelReason);
+
+        HttpHeaders headers = authHeaders();
+        headers.set("Idempotency-Key", idempotencyKey);
+
+        restTemplate.exchange(
+            apiUrl + "/payments/" + paymentKey + "/cancel",
+            HttpMethod.POST,
+            new HttpEntity<>(body, headers),
+            String.class
+        );
+    }
 }
