@@ -20,13 +20,23 @@ ML 분석을 해보려면 보통 Python 환경 세팅하고, 라이브러리 깔
 
 ## 스크린샷
 
- - 초기 테스트 화면
-<img width="1887" height="367" alt="스크린샷 2026-05-11 180035" src="https://github.com/user-attachments/assets/7d943006-457d-4cfd-9383-6c63cf40a56e" />
+2026-12-14 버그 수정 반영 뒤 로컬 데모(Docker Compose)에서 찍은 화면입니다.
 
- - 메인 화면
-<img width="1140" height="538" alt="스크린샷 2026-06-14 213327" src="https://github.com/user-attachments/assets/dbcddad8-503f-4b21-bcc6-046facca22c8" />
- - 분석 화면
-<img width="1161" height="739" alt="스크린샷 2026-04-30 163114" src="https://github.com/user-attachments/assets/d0456e45-7c4f-48cb-afd0-fab05d5e327a" />
+- 브라우저 모드 LSTM 분석 시연 (CSV 업로드 → 학습 → 결과, 1.5배속)
+
+![LSTM 분석 시연](docs/images/demo-lstm.gif)
+
+| 메인 화면 | 구독(토스페이먼츠 자동결제) |
+|---|---|
+| ![메인 화면](docs/images/home.png) | ![구독 화면](docs/images/payment.png) |
+
+| LSTM 분석 결과 | LSTM 학습 곡선·검증 구간 예측 |
+|---|---|
+| ![LSTM 분석 결과](docs/images/lstm-result.png) | ![LSTM 차트](docs/images/lstm-chart.png) |
+
+| Random Forest 분석 결과 (브라우저 근사) | 커뮤니티 |
+|---|---|
+| ![RF 분석 결과](docs/images/rf-result.png) | ![커뮤니티](docs/images/community.png) |
 
 ## 기술 스택
 
