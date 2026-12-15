@@ -112,7 +112,7 @@ erDiagram
 | 항목 | 내용 |
 |---|---|
 | 좋아요 중복 방지 | `(POST_ID, USER_ID)` 복합 PK라 게시글·사용자 조합당 한 행만 생깁니다. 누르면 `LIKE_YN`을 1/0으로 바꿉니다. |
-| 좋아요 수 동시성 | 게시글 좋아요 토글(`togglePostLike`)은 게시글 행을 `SELECT ... FOR UPDATE`(JPA `PESSIMISTIC_WRITE`)로 잠가 같은 글의 요청을 하나씩 처리하고, `LIKE_YN = 1`인 행을 다시 세어 `LIKE_CNT`에 저장합니다. |
+| 좋아요 수 동시성 | 좋아요를 누르면 그 게시글 행을 `SELECT ... FOR UPDATE`로 잠급니다. 같은 글에 동시에 온 다른 요청은 앞 요청이 끝날 때까지 기다리므로 개수가 어긋나지 않습니다. 개수는 `LIKE_YN = 1`인 행을 다시 세어 `LIKE_CNT`에 저장합니다. |
 | 구독 확인 | 서버 분석 요청마다 `ML_USER.SUBSC_YN`을 조회합니다. 결제 직후 토큰에 남은 옛 구독 정보로 판단하지 않기 위해서입니다. |
 | PK 생성 | 단일 PK는 시퀀스 없이 `System.currentTimeMillis()` 기반으로 만듭니다(좋아요 테이블은 기존 ID를 묶은 복합 PK). 같은 밀리초에 요청이 겹치면 중복될 수 있어 SEQUENCE로 바꾸는 것이 다음 작업입니다. |
 | 인덱스 | PK·UK 외에 보조 인덱스가 없습니다(`USER_IND_COLUMNS`로 확인). 데이터가 늘면 `USER_ID`(내 분석 목록·결제 이력)와 `ML_COMM_CMET.POST_ID`(게시글의 댓글) 인덱스가 먼저 필요합니다. |
