@@ -126,6 +126,8 @@ docker compose up --build -d
 
 Oracle 데이터(`oracle-data/`)와 Redis 데이터(`redis-data/`)는 커밋하지 않고, 컨테이너를 처음 띄울 때 새로 만들어집니다. Oracle XE가 초기 기동에 시간이 좀 걸립니다 (2~3분 정도). `docker compose ps`로 전체 컨테이너 Up 상태 확인하면 됩니다.
 
+분석은 [sample/samsung_005930.csv](sample/samsung_005930.csv)를 올리면 바로 해볼 수 있습니다. 삼성전자 일별 시세 597행이고, 출처는 인베스팅닷컴입니다.
+
 ## 변경 이력
 
 완성한 뒤 고친 것 중 중요한 세 가지입니다. 나머지는 커밋 기록에 있습니다.
