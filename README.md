@@ -2,15 +2,11 @@
 
 [![CI](https://github.com/Youngjinni/MLWEB/actions/workflows/ci.yml/badge.svg)](https://github.com/Youngjinni/MLWEB/actions/workflows/ci.yml)
 
-> **한눈에 보기**
-> - CSV를 올리면 LSTM·Random Forest 예측을 웹에서 바로 돌려 보는 구독형 서비스 (3인 팀 프로젝트). 구독자는 서버(TensorFlow·scikit-learn), 비구독자는 브라우저(TensorFlow.js, RF는 신경망으로 근사)에서 실행
-> - Spring Boot MSA 6개 + FastAPI, Oracle·Redis, JWT 토큰 회전, 토스페이먼츠 월 자동결제
-> - **내 역할: 팀장, 백엔드·데이터베이스 담당** (서비스 설계·구현, 테이블 설계, 결제·인증)
-> - 완성 후에도 AI 도구로 점검하며 버그를 찾아 고쳤습니다: 동시 요청·접근 제어·결제 실패 처리를 수정 전후로 비교해 확인 → [변경 이력](#변경-이력)
+CSV 파일을 올리면 LSTM이랑 Random Forest 예측을 웹에서 바로 돌려볼 수 있는 구독형 서비스입니다. 비구독자는 브라우저(TensorFlow.js)로, 구독자는 서버 자원으로 분석을 실행합니다.
 
-LSTM이랑 Random Forest로 시계열/회귀 예측을 웹에서 바로 돌려볼 수 있게 만든 서비스입니다. 비구독자는 브라우저(TensorFlow.js)로, 구독자는 서버 자원으로 분석을 실행합니다.
+3인 팀 프로젝트였고, 저는 팀장으로 **백엔드와 데이터베이스**를 맡았습니다. Spring Boot MSA로 백엔드를 나눠서 작업해봤고, 결제는 토스페이먼츠 빌링키 방식으로 매월 자동결제가 되도록 구현했습니다.
 
-Spring Boot MSA로 백엔드를 나눠서 작업해봤고, 결제는 토스페이먼츠 빌링키 방식으로 매월 자동결제가 되도록 구현했습니다.
+완성한 뒤에는 AI 도구로 점검하면서 버그를 찾아 고쳤습니다. 그중 중요한 세 가지는 [변경 이력](#변경-이력)에 적었습니다.
 
 ## 왜 만들었나
 
@@ -20,7 +16,7 @@ ML 분석을 해보려면 보통 Python 환경 세팅하고, 라이브러리 깔
 
 ## 스크린샷
 
-2026-12-14 버그 수정 반영 뒤 로컬 데모(Docker Compose)에서 찍은 화면입니다.
+로컬에서 Docker Compose로 띄워 찍은 화면입니다. (2026-12-14)
 
 - 브라우저 모드 LSTM 분석 시연 (CSV 업로드 → 학습 → 결과, 1.5배속)
 
